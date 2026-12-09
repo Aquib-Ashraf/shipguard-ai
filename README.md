@@ -1,85 +1,233 @@
 # ShipGuard AI
 
-AI-powered automated website testing and debugging agent.
+ShipGuard AI is an AI-assisted website testing platform
+designed to help developers identify functional issues
+before shipping web applications.
 
-## Overview
+The planned system combines AI-generated test cases,
+deterministic browser automation and evidence-based
+test reports.
 
-ShipGuard AI is a full-stack application designed to automate
-website inspection, test case generation, browser-based testing,
-failure analysis and regression testing.
+## Current Development Status
 
-Users provide an authorized website URL and optional functional
-requirements. The application generates structured test cases
-using an LLM and executes them through Playwright.
+Phase 1: Project initialization and frontend/backend
+connectivity.
 
-AI handles test planning and failure analysis, while deterministic
-browser actions and assertions determine actual test outcomes.
+### Implemented Features
 
-## Planned Features
+- Modular FastAPI backend
+- Environment-based backend configuration
+- REST API health endpoint
+- Automatically generated Swagger API documentation
+- React frontend powered by Vite
+- Tailwind CSS styling
+- Responsive dark-themed landing page
+- Website URL and expected functionality inputs
+- Real-time backend connectivity indicator
+- Automatic backend disconnection and recovery detection
+- Environment-based frontend API configuration
 
-- Automated website inspection and DOM extraction
-- AI-generated structured test cases
-- Pydantic-based test plan validation
-- Deterministic browser test execution
-- Screenshot and browser error evidence
-- Expected versus actual behavior reporting
-- AI-generated failure explanations and suggested fixes
-- Persistent scan history
-- Regression testing using previously generated test plans
+The Start Scan button remains disabled until the
+testing engine is implemented.
 
 ## Technology Stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React, Vite |
+| Frontend | React |
+| Build Tool | Vite |
 | Styling | Tailwind CSS |
 | Backend | Python, FastAPI |
-| Browser Automation | Playwright, Chromium |
-| AI Integration | Gemini API |
-| Schema Validation | Pydantic |
-| Database | SQLite |
-| Version Control | Git, GitHub |
+| ASGI Server | Uvicorn |
+| Configuration | Pydantic Settings |
+| API Communication | REST, Fetch API |
+| Version Control | Git and GitHub |
 
-## Planned Architecture
+## Project Structure
 
-The application follows a modular monolithic architecture.
+    shipguard-ai/
+    ├── backend/
+    │   ├── app/
+    │   │   ├── api/
+    │   │   │   └── health.py
+    │   │   ├── core/
+    │   │   │   └── config.py
+    │   │   └── main.py
+    │   ├── .env.example
+    │   └── requirements.txt
+    ├── frontend/
+    │   ├── src/
+    │   │   ├── components/
+    │   │   ├── hooks/
+    │   │   ├── pages/
+    │   │   ├── services/
+    │   │   ├── App.jsx
+    │   │   ├── index.css
+    │   │   └── main.jsx
+    │   ├── .env.example
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   └── vite.config.js
+    ├── .gitignore
+    └── README.md
 
-The React frontend communicates with a FastAPI backend.
-The backend coordinates website inspection, AI test planning,
-schema validation, browser execution, evidence collection,
-failure analysis and result persistence.
+## Local Development Setup
 
-## Demo Environment
+### Prerequisites
 
-DemoShop will provide two controlled testing environments:
+- Git
+- Python 3.11 or compatible
+- Node.js 22.12+ within the Node.js 22 release line
+- npm
+- VS Code (recommended)
 
-- /demo/buggy
-- /demo/fixed
+### Clone the Repository
 
-Both versions will share the same interface and element selectors.
-The buggy version will contain intentional functional defects,
-while the fixed version will implement the expected behavior.
+GitHub repository access is required while the
+repository remains private.
 
-These environments will support reproducible testing and
-regression verification.
+    git clone https://github.com/Aquib-Ashraf/shipguard-ai.git
+    cd shipguard-ai
 
-## Security and Reliability
+### Backend Setup
 
-- Testing is restricted to authorized environments.
-- AI-generated instructions are validated before execution.
-- Arbitrary AI-generated code is never executed.
-- Browser tests use isolated contexts and execution timeouts.
-- API keys and credentials remain on the backend.
-- Test outcomes are based on actual execution evidence.
-- Website content is treated as untrusted input.
+From the project root:
 
-## Development Status
+    cd backend
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    cp -n .env.example .env
 
-Phase 0: Development environment and version control setup.
+Start the backend:
 
-Application implementation has not started.
+    python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+Backend URLs:
+
+- API: http://127.0.0.1:8000
+- Health endpoint: http://127.0.0.1:8000/api/health
+- Swagger documentation: http://127.0.0.1:8000/docs
+- OpenAPI specification: http://127.0.0.1:8000/openapi.json
+
+### Frontend Setup
+
+Open a separate terminal from the project root:
+
+    cd frontend
+    npm ci
+    cp -n .env.example .env
+
+Start the frontend:
+
+    npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+
+Open http://127.0.0.1:5173 in a browser.
+
+Both servers must be running for full frontend/backend
+connectivity.
+
+## API Reference
+
+### GET /api/health
+
+Returns the current backend service status, version
+and configured environment.
+
+Example response:
+
+    {
+      "status": "ok",
+      "service": "ShipGuard AI",
+      "version": "0.1.0",
+      "environment": "development"
+    }
+
+The frontend uses this endpoint to determine actual
+backend availability.
+
+## Environment Configuration
+
+Backend configuration is managed through environment
+variables using the provided .env.example template.
+
+The frontend uses VITE_API_BASE_URL to configure the
+backend API address.
+
+Local default:
+
+    VITE_API_BASE_URL=http://127.0.0.1:8000
+
+Frontend environment variables are exposed to the
+browser and must never contain secrets.
+
+## Connectivity Architecture
+
+The frontend separates connectivity into three layers:
+
+- API service: HTTP requests and response validation.
+- React hook: connectivity state and periodic checks.
+- UI component: loading, connected and disconnected
+  states.
+
+The health check uses a five-second request timeout
+and a ten-second delay between completed checks.
+
+No connectivity results are simulated.
+
+## Development Verification
+
+Backend dependency verification:
+
+    cd backend
+    source .venv/bin/activate
+    python -m pip check
+
+Backend health verification:
+
+    curl -i http://127.0.0.1:8000/api/health
+
+Frontend lint and production build:
+
+    cd frontend
+    npm run lint
+    npm run build
+
+## Security and Version Control
+
+The repository excludes:
+
+- Local environment files and credentials
+- Python virtual environments
+- Python bytecode and caches
+- Node.js dependencies
+- Generated frontend builds
+- Local databases
+- Generated testing artifacts
+
+Environment templates and dependency lock files
+are retained in version control.
+
+Secrets must never be committed to the repository.
+
+## Planned Features
+
+The following features are not implemented yet:
+
+- AI-generated test plans
+- Playwright browser automation
+- Test execution engine
+- Screenshot and failure evidence collection
+- Persistent scan history
+- Structured test reports
+- DemoShop testing environment
+- Production deployment
 
 ## Development Approach
 
-The project is developed incrementally with verification at
-each milestone and meaningful Git commits throughout development.
+ShipGuard AI is developed incrementally with modular
+implementation, verification at each milestone and
+meaningful Git commits.
+
+Test results will be generated from actual execution,
+not fabricated or simulated analytics.
