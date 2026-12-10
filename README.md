@@ -4,6 +4,24 @@
 
 ShipGuard AI discovers website functionality, generates structured test plans using Gemini, executes tests through Playwright, analyzes observed failures and verifies fixes by reusing the original validated test plan.
 
+## Live Deployment & Project Links
+
+| Resource | Description | Link |
+|---|---|---|
+| ShipGuard AI | Live application dashboard | [Open application](https://primarily-calgary-amount-cliff.trycloudflare.com/) |
+| Buggy DemoShop | Controlled defective testing environment | [Open Buggy Demo](https://primarily-calgary-amount-cliff.trycloudflare.com/demo/buggy) |
+| Fixed DemoShop | Corrected regression testing environment | [Open Fixed Demo](https://primarily-calgary-amount-cliff.trycloudflare.com/demo/fixed) |
+| Backend API | FastAPI base URL prefix | [API base](https://primarily-calgary-amount-cliff.trycloudflare.com/api) |
+| Backend health check | Backend service status | [Health check](https://primarily-calgary-amount-cliff.trycloudflare.com/api/health) |
+| Swagger UI | Interactive API documentation | [Swagger](https://primarily-calgary-amount-cliff.trycloudflare.com/docs) |
+| ReDoc | API reference documentation | [ReDoc](https://primarily-calgary-amount-cliff.trycloudflare.com/redoc) |
+| GitHub repository | Project source code | [GitHub](https://github.com/Aquib-Ashraf/shipguard-ai) |
+
+> The live application uses a temporary Cloudflare HTTPS
+> tunnel connected to the Docker deployment.
+> Dashboard and sensitive API access require deployment
+> credentials. Availability depends on the host remaining online.
+
 ## Features
 
 - Automated website discovery and DOM inspection.
