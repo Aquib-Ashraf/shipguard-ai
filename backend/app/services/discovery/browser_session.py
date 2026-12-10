@@ -155,6 +155,29 @@ async def install_network_guard(
         upstream = None
 
         try:
+            from app.services.targets.registry import (
+                get_target_profile,
+            )
+            from app.services.targets.secure_fetch import (
+                fetch_external,
+            )
+
+            profile = get_target_profile(target_url)
+
+            if profile is not None and profile.external:
+                external = await fetch_external(
+                    request.url,
+                    request.method.upper(),
+                )
+
+                await route.fulfill(
+                    status=external.status,
+                    headers=external.headers,
+                    body=external.body,
+                )
+
+                return
+
             # Fetch without following HTTP redirects.
             upstream = await route.fetch(
                 max_redirects=0,

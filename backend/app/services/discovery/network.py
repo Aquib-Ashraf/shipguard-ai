@@ -55,6 +55,21 @@ def is_allowed_request(
     *,
     allow_test_navigation: bool = False,
 ) -> bool:
+    from app.services.targets.registry import get_target_profile
+    from app.services.targets.network_policy import (
+        is_allowed_external_request,
+    )
+
+    profile = get_target_profile(target_url)
+
+    if profile is not None and profile.external:
+        return is_allowed_external_request(
+            url,
+            method,
+            resource_type,
+            target_url,
+        )
+
     if method.upper() not in {"GET", "HEAD"}:
         return False
 
