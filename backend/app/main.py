@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app.api.demo import router as demo_router
 from app.api.browser_check import (
     router as browser_check_router,
 )
@@ -9,6 +10,13 @@ from app.core.browser_config import SCREENSHOT_DIR
 
 from app.api.health import router as health_router
 from app.core.config import settings
+
+from fastapi.exceptions import RequestValidationError
+
+from app.api.discovery import (
+    router as discovery_router,
+    discovery_validation_handler,
+)
 
 
 app = FastAPI(
@@ -25,7 +33,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["Accept", "Content-Type"],
 )
 
@@ -35,6 +43,17 @@ app.include_router(health_router, prefix="/api")
 app.include_router(
     browser_check_router,
     prefix="/api",
+)
+app.include_router(demo_router, prefix="/api")
+
+app.include_router(
+    discovery_router,
+    prefix="/api",
+)
+
+app.add_exception_handler(
+    RequestValidationError,
+    discovery_validation_handler,
 )
 
 SCREENSHOT_DIR.mkdir(

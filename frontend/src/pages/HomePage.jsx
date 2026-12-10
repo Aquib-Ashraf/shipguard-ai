@@ -2,8 +2,18 @@ import Header from '../components/Header'
 import ScanForm from '../components/ScanForm'
 import Workflow from '../components/Workflow'
 import BrowserDiagnostics from "../components/BrowserDiagnostics";
+import DemoEnvironments from "../components/DemoEnvironments";
+import DiscoveryResults from "../components/DiscoveryResults";
+import useDiscovery from "../hooks/useDiscovery";
 
 function HomePage() {
+  const {
+  status,
+  result,
+  error,
+  isLoading,
+  inspectWebsite,
+} = useDiscovery();
   return (
     <div className="flex min-h-screen flex-col bg-slate-950">
       <Header />
@@ -30,11 +40,24 @@ function HomePage() {
         </section>
 
         <div className="mb-12">
-          <ScanForm />
+          <ScanForm
+            onInspect={inspectWebsite}
+            isInspecting={isLoading}
+          />
+        </div>
+        <div className="mb-12">
+          <DiscoveryResults
+            status={status}
+            result={result}
+            error={error}
+          />
+        </div>
+        <div className="mb-12">
+          <BrowserDiagnostics />
         </div>
 
         <div className="mb-12">
-          <BrowserDiagnostics />
+          <DemoEnvironments />
         </div>
 
         <Workflow />

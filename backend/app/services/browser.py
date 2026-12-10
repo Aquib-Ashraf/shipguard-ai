@@ -37,7 +37,7 @@ class BrowserService:
     """Reusable asynchronous Chromium automation service."""
 
     @asynccontextmanager
-    async def session(self) -> AsyncIterator[BrowserSession]:
+    async def session(self,*,restricted: bool = False,) -> AsyncIterator[BrowserSession]:
         browser: Browser | None = None
         context: BrowserContext | None = None
 
@@ -59,7 +59,8 @@ class BrowserService:
                             "height": (
                                 browser_settings.browser_viewport_height
                             ),
-                        }
+                        },
+                        service_workers="block" if restricted else "allow",
                     )
 
                     context.set_default_navigation_timeout(

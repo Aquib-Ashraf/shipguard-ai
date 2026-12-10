@@ -428,3 +428,411 @@ React BrowserDiagnostics
 - AI integration is not implemented.
 - DemoShop is not implemented.
 - The complete testing engine is not implemented.
+
+---
+
+## DemoShop - Phase 3
+
+DemoShop is a lightweight e-commerce application integrated
+into ShipGuard AI. It provides controlled environments for
+functional browser testing and regression verification.
+
+### Available environments
+
+| Environment | URL |
+| --- | --- |
+| ShipGuard Dashboard | http://127.0.0.1:5173/ |
+| DemoShop Buggy | http://127.0.0.1:5173/demo/buggy |
+| DemoShop Fixed | http://127.0.0.1:5173/demo/fixed |
+
+Both DemoShop versions share the same React components,
+product catalog, visual layout and stable element selectors.
+
+The buggy environment contains four controlled functional
+defects. The fixed environment provides the corresponding
+corrected behavior.
+
+### Demo credentials
+
+- Email: `demo@example.com`
+- Password: `Demo123!`
+
+Authentication is simulated and intended exclusively
+for demonstration and functional testing.
+
+### Product catalog
+
+| Product | Price |
+| --- | --- |
+| Headphones | INR 500 |
+| Wireless Mouse | INR 800 |
+| Keyboard | INR 1200 |
+| Smartwatch | INR 1500 |
+
+### Supported functionality
+
+- Simulated login and logout
+- Email and password validation
+- Login success and error messages
+- Deterministic product catalog
+- Case-insensitive product search
+- Empty search results state
+- Shopping cart management
+- Item quantity adjustment
+- Item removal
+- Cart count and total calculation
+- About page navigation
+- Responsive desktop and mobile layouts
+
+### Running DemoShop locally
+
+Start the backend in one terminal:
+
+```bash
+cd backend
+source .venv/bin/activate
+
+python -m uvicorn app.main:app \
+    --reload \
+    --host 127.0.0.1 \
+    --port 8000
+```
+
+Start the frontend in another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev -- --host 127.0.0.1
+```
+
+Open the ShipGuard dashboard and select either DemoShop
+environment from the testing environments section.
+
+### Application architecture
+
+DemoShop uses shared React components and a version
+configuration to control behavioral differences between
+the two storefronts.
+
+Application state is managed using React state.
+No database, persistent authentication service or
+external e-commerce service is required.
+
+Product illustrations are available locally and do not
+depend on external image services.
+
+About page navigation uses FastAPI HTML responses.
+This allows Playwright to verify actual HTTP response
+statuses rather than simulated frontend error messages.
+
+Vite proxies `/api` requests to the FastAPI backend
+during local development and production preview.
+
+### Stable browser selectors
+
+DemoShop provides semantic HTML, accessible labels and
+stable `data-testid` attributes for deterministic
+browser automation.
+
+Examples include:
+
+- `email-input`
+- `password-input`
+- `login-button`
+- `login-error`
+- `login-success`
+- `logout-button`
+- `search-input`
+- `product-list`
+- `product-card`
+- `add-headphones`
+- `add-mouse`
+- `add-keyboard`
+- `add-smartwatch`
+- `cart-count`
+- `cart-item`
+- `increase-quantity`
+- `decrease-quantity`
+- `remove-item`
+- `cart-total`
+- `about-link`
+
+Repeated controls are scoped to their corresponding
+product cards or cart items.
+
+### Automated verification
+
+With both development servers running, execute:
+
+```bash
+cd backend
+source .venv/bin/activate
+
+python scripts/verify_demoshop.py
+```
+
+The verification script covers:
+
+- Buggy storefront behavior
+- Fixed storefront behavior
+- Login validation and logout
+- Product catalog and search
+- Shopping cart operations
+- Actual HTTP navigation responses
+- Browser context isolation
+- Existing ShipGuard functionality
+
+The expected result is three passing verification suites.
+
+A passing buggy verification suite means the controlled
+defects behave according to their specification. It does
+not mean that the buggy storefront is defect-free.
+
+### Production build
+
+```bash
+cd frontend
+
+npm run lint
+npm run build
+```
+
+To preview the compiled frontend:
+
+```bash
+npm run preview -- \
+    --host 127.0.0.1 \
+    --port 4173 \
+    --strictPort
+```
+
+With the backend and preview server running:
+
+```bash
+cd backend
+source .venv/bin/activate
+
+python scripts/verify_demoshop.py \
+    --base-url http://127.0.0.1:4173 \
+    --api-url http://127.0.0.1:8000
+```
+
+Production deployment must preserve frontend route
+handling and backend API routing.
+
+### Development verification references
+
+- [DemoShop verification script](backend/scripts/verify_demoshop.py)
+- [Controlled defect specification](docs/testing/demoshop-defects.md)
+
+These references are intended for development verification
+only. They must remain separate from future AI test
+generation and website inspection pipelines.
+
+### Phase 3 limitations
+
+- Authentication is simulated.
+- Application state is not persisted.
+- Full document navigation may reset application state.
+- No real user accounts or database are implemented.
+- No payment processing or order management is implemented.
+- AI test generation is not implemented.
+- General-purpose automated website testing is not implemented.
+
+DemoShop is a controlled testing environment, not a
+production e-commerce platform.
+
+---
+
+## Phase 4 — Website Discovery Engine
+
+ShipGuard AI includes a website discovery engine that
+inspects the initial rendered state of an authorized
+webpage using Playwright and Chromium.
+
+The engine converts observed DOM information into a
+bounded, structured representation intended for future
+AI-assisted test generation.
+
+### Discovery workflow
+
+1. Receive a target website URL.
+2. Validate the target against the configured authorization policy.
+3. Launch an isolated Chromium browser context.
+4. Apply browser network restrictions.
+5. Navigate to the authorized target.
+6. Record the final URL and HTTP response status.
+7. Extract visible content and interactive elements.
+8. Generate and verify Playwright-compatible selectors.
+9. Capture screenshot evidence.
+10. Collect JavaScript errors and failed network requests.
+11. Return structured discovery results.
+12. Release browser resources.
+
+### Discovery API
+
+Endpoint:
+
+    POST /api/discover
+
+Request body:
+
+    {
+      "url": "http://127.0.0.1:5173/demo/buggy"
+    }
+
+Example request:
+
+    curl -X POST http://127.0.0.1:8000/api/discover \
+      -H "Content-Type: application/json" \
+      -d '{"url":"http://127.0.0.1:5173/demo/buggy"}'
+
+Interactive API documentation:
+
+    http://127.0.0.1:8000/docs
+
+### Structured discovery response
+
+The response includes:
+
+- Discovery status
+- Target URL and final URL
+- Page title and HTTP status
+- Element category counts
+- Headings and visible page content
+- Interactive elements
+- Accessible labels and element attributes
+- Playwright-compatible selector metadata
+- Parent element relationships
+- Navigation links
+- Image loading information
+- Forms and select options
+- JavaScript runtime errors
+- Failed network requests
+- Screenshot URL
+- Execution duration
+- Extraction truncation information
+- Structured error details
+
+The discovery response describes observed webpage
+structure rather than inferred functional defects.
+
+### Selector strategy
+
+The discovery engine prioritizes stable selectors,
+including:
+
+- data-testid attributes
+- Accessible roles and names
+- Associated labels
+- Unique element IDs
+- CSS selectors where necessary
+
+Selector metadata records whether a locator has been
+verified against the rendered page.
+
+Repeated elements can include scope and index information
+where needed to distinguish individual controls.
+
+### Supported discovery targets
+
+The MVP supports explicitly authorized DemoShop
+environments.
+
+Default local targets:
+
+    http://127.0.0.1:5173/demo/buggy
+    http://127.0.0.1:5173/demo/fixed
+
+Arbitrary external websites are not supported.
+
+### Security design
+
+The discovery module is designed around:
+
+- Explicit target origin and path authorization
+- Restricted browser network destinations
+- Redirect and final URL validation
+- Isolated browser contexts
+- Bounded extraction and execution deadlines
+- Browser resource cleanup
+- Structured public error responses
+- Exclusion of raw HTML and input values
+- Treatment of extracted webpage content as untrusted data
+
+The frontend uses explicit CORS origins and permits
+the POST method required by the discovery endpoint.
+
+CORS is not a substitute for server-side URL and
+network authorization.
+
+This MVP is intended for controlled demonstration
+environments, not unrestricted public website scanning.
+
+### Frontend usage
+
+1. Start the FastAPI backend.
+2. Start the React frontend.
+3. Open http://127.0.0.1:5173.
+4. Enter an authorized DemoShop URL or select a demo shortcut.
+5. Click Inspect Website.
+6. Review the discovered elements, HTTP status and duration.
+7. Inspect screenshot evidence and browser errors.
+8. Expand the structured JSON response if needed.
+
+The existing browser diagnostics remain available.
+
+Start Scan remains disabled because automated test
+generation and execution are not implemented yet.
+
+### Screenshot evidence
+
+Discovery screenshots are generated under:
+
+    backend/artifacts/screenshots/
+
+Screenshot URLs are served through the backend's
+restricted screenshot artifact mount.
+
+Generated screenshots are excluded from Git.
+
+### Verification
+
+With the backend and frontend running, execute:
+
+    cd backend
+    source .venv/bin/activate
+
+    python -m unittest discover -s tests -v
+
+    python scripts/verify_discovery.py
+
+    python scripts/verify_discovery_frontend.py
+
+    python scripts/verify_demoshop.py
+
+Frontend validation:
+
+    cd frontend
+    npm run lint
+    npm run build
+
+The verification scripts cover discovery API responses,
+selector resolution, product relationships, screenshot
+evidence, rejected targets, repeated discovery,
+frontend integration and existing application behavior.
+
+### Current limitations
+
+- Discovery inspects only the initial rendered page.
+- It does not recursively crawl websites.
+- It does not submit forms or modify shopping carts.
+- It does not generate or execute functional test cases.
+- It does not infer the intentional DemoShop defects.
+- It does not integrate with an LLM.
+- It does not persist discovery results in a database.
+- It supports controlled, explicitly authorized targets only.
+- Deployment origins and network policies require separate
+  configuration and verification.
+

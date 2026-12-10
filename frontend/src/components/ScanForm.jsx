@@ -1,112 +1,141 @@
-import { useState } from 'react'
+import { useState } from "react";
 
-function ScanForm() {
-  const [websiteUrl, setWebsiteUrl] = useState('')
-  const [requirements, setRequirements] = useState('')
+export default function ScanForm({
+  onInspect,
+  isInspecting = false,
+}) {
+  const [url, setUrl] = useState("");
+  const [requirements, setRequirements] = useState("");
+
+  function handleInspect(event) {
+    event.preventDefault();
+
+    if (!isInspecting && url.trim()) {
+      onInspect(url.trim());
+    }
+  }
 
   return (
-    <section
-      aria-labelledby="scan-heading"
-      className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl sm:p-8"
-    >
-      <div className="mb-8">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-teal-400">
-          New scan
-        </p>
+    <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-8">
+      <h2 className="text-xl font-semibold text-white">
+        Configure website scan
+      </h2>
 
-        <h2 id="scan-heading" className="text-2xl font-bold text-white">
-          Configure a new scan
-        </h2>
-
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          Provide a target website and describe its expected behavior.
-        </p>
-      </div>
+      <p className="mt-2 text-sm text-slate-400">
+        Inspect a supported DemoShop environment to discover
+        its rendered structure and interactive elements.
+      </p>
 
       <form
-        className="space-y-6"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={handleInspect}
+        className="mt-6 space-y-6"
       >
         <div>
           <label
             htmlFor="website-url"
             className="mb-2 block text-sm font-medium text-slate-200"
           >
-            Website URL <span className="text-teal-400">*</span>
+            Website URL
           </label>
 
           <input
             id="website-url"
-            name="websiteUrl"
-            type="url"
+            data-testid="website-url"
+            type="text"
+            inputMode="url"
+            autoComplete="url"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            disabled={isInspecting}
+            placeholder="http://127.0.0.1:5173/demo/buggy"
             required
-            value={websiteUrl}
-            onChange={(event) => setWebsiteUrl(event.target.value)}
-            placeholder="https://example.com"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none placeholder:text-slate-600 focus:border-teal-500 disabled:opacity-60"
           />
 
-          <p className="mt-2 text-xs text-slate-500">
-            Only authorized testing environments will be supported.
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="select-buggy-demo"
+              disabled={isInspecting}
+              onClick={() => setUrl(
+                `${window.location.origin}/demo/buggy`
+              )}
+              className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:border-teal-500 disabled:opacity-50"
+            >
+              Use buggy DemoShop
+            </button>
+
+            <button
+              type="button"
+              data-testid="select-fixed-demo"
+              disabled={isInspecting}
+              onClick={() => setUrl(
+                `${window.location.origin}/demo/fixed`
+              )}
+              className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:border-teal-500 disabled:opacity-50"
+            >
+              Use fixed DemoShop
+            </button>
+          </div>
+
+          <p className="mt-3 text-xs text-slate-500">
+            Only explicitly authorized DemoShop URLs are
+            supported during this development phase.
           </p>
         </div>
 
         <div>
           <label
-            htmlFor="requirements"
+            htmlFor="website-requirements"
             className="mb-2 block text-sm font-medium text-slate-200"
           >
-            Expected functionality
-            <span className="ml-2 font-normal text-slate-500">
-              (optional)
-            </span>
+            Expected functionality (optional)
           </label>
 
           <textarea
-            id="requirements"
-            name="requirements"
-            rows={5}
-            maxLength={2000}
+            id="website-requirements"
             value={requirements}
-            onChange={(event) => setRequirements(event.target.value)}
-            placeholder="Describe expected login behavior, product search, shopping cart operations or navigation..."
-            className="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm leading-relaxed text-white outline-none transition placeholder:text-slate-600 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+            onChange={(event) => setRequirements(
+              event.target.value
+            )}
+            rows={4}
+            placeholder="Describe the functionality you expect the website to support..."
+            className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none placeholder:text-slate-600 focus:border-teal-500"
           />
 
-          <p className="mt-2 text-right text-xs text-slate-500">
-            {requirements.length}/2000 characters
+          <p className="mt-2 text-xs text-slate-500">
+            Requirements will be used in a future test
+            generation phase, not during website discovery.
           </p>
         </div>
 
-        <button
-          type="submit"
-          disabled
-          aria-describedby="scan-unavailable"
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-teal-500/20 bg-teal-500/10 px-5 py-3.5 text-sm font-semibold text-teal-500/50"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            className="h-4 w-4"
-            aria-hidden="true"
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="submit"
+            data-testid="inspect-website"
+            disabled={isInspecting || !url.trim()}
+            className="flex-1 rounded-xl bg-teal-600 px-5 py-3 font-semibold text-white transition hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <path d="m8 5 12 7-12 7V5Z" />
-          </svg>
+            {isInspecting
+              ? "Inspecting Website..."
+              : "Inspect Website"}
+          </button>
 
-          Start Scan
-        </button>
+          <button
+            type="button"
+            data-testid="start-scan"
+            disabled
+            className="flex-1 cursor-not-allowed rounded-xl border border-slate-700 bg-slate-800 px-5 py-3 font-semibold text-slate-500"
+          >
+            Start Scan
+          </button>
+        </div>
 
-        <p
-          id="scan-unavailable"
-          className="text-center text-xs leading-relaxed text-slate-500"
-        >
-          Scanning will be enabled when the testing engine is available.
+        <p className="text-xs text-slate-500">
+          Automated test generation and execution are not
+          enabled yet.
         </p>
       </form>
     </section>
-  )
+  );
 }
-
-export default ScanForm
