@@ -422,6 +422,21 @@ async def run_scan(
             "nonexistentproduct",
         }
 
+        from app.services.targets.registry import get_target_profile
+        from app.services.targets.execution_policy import (
+            SYNTHETIC_INPUTS,
+            validate_external_step,
+        )
+
+        profile = get_target_profile(result.target_url)
+
+        if profile is not None and profile.external:
+            allowed_inputs = set(SYNTHETIC_INPUTS)
+
+            for test in plan.tests:
+                for step in test.steps:
+                    validate_external_step(result.target_url, step)
+
         for test in plan.tests:
             for step in test.steps:
                 if step.action == "fill":

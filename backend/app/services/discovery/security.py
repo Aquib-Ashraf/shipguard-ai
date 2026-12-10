@@ -82,6 +82,13 @@ def validate_target_url(url: str) -> str:
     ):
         raise unauthorized_target()
 
+    from app.services.targets.registry import get_target_profile
+
+    profile = get_target_profile(url)
+
+    if profile is not None and profile.external:
+        return profile.url
+
     origin = f"{parsed.scheme}://{parsed.netloc}"
 
     if origin not in discovery_settings.allowed_origins:

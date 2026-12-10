@@ -65,6 +65,21 @@ def build_locator(
 
     if strategy == "css":
 
+        # Canonicalize explicitly supported placeholder selectors.
+        placeholders = ("Room Id", "Your Name")
+
+        for placeholder in placeholders:
+            escaped = "".join(
+                chr(92) + format(ord(char), "x") + " "
+                for char in placeholder
+            )
+
+            if value == f'input[placeholder="{escaped}"]':
+                return root.get_by_placeholder(
+                    placeholder,
+                    exact=True,
+                )
+
         # Do not allow chained selector engines,
         # escaped syntax or positional shortcuts.
         if (

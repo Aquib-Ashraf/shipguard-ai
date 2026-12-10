@@ -246,8 +246,18 @@ async def navigate(
 
         if url == target_url and response.status == 200:
 
-            await page.get_by_test_id(
-                "demo-shop"
+            from app.services.targets.registry import get_target_profile
+
+            profile = get_target_profile(target_url)
+
+            if profile is None:
+                raise InvalidTestError(
+                    "unauthorized_target",
+                    "Target profile unavailable.",
+                )
+
+            await page.locator(
+                profile.readiness_selector
             ).wait_for(
                 state="visible",
                 timeout=(

@@ -104,10 +104,10 @@ class PlanningContractTests(unittest.TestCase):
             set(SUPPORTED_ACTIONS),
         )
 
-    def test_ten_supported_actions(self):
+    def test_fourteen_supported_actions(self):
         self.assertEqual(
             len(SUPPORTED_ACTIONS),
-            10,
+            14,
         )
 
     def test_output_schema_test_limit(self):

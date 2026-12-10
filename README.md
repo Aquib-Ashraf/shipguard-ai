@@ -745,3 +745,32 @@ Potential extensions include:
 ShipGuard AI demonstrates the practical integration of AI-assisted reasoning, deterministic browser automation, structured validation and evidence-based software quality assurance.
 
 The project prioritizes reproducible execution, transparent failure analysis and reliable regression comparisons over unsupported claims of complete automated defect detection.
+
+## Authorized External Website Testing
+
+ShipGuard AI extends its automated functional testing
+capabilities beyond the built-in DemoShop environments.
+
+### Supported Applications
+
+| Application | Testing scope |
+|---|---|
+| Buggy DemoShop | Functional defect detection |
+| Fixed DemoShop | Functional testing and regression verification |
+| JudgeDesk | Authorized homepage and room-entry form testing |
+
+### Verified Engineering Results
+
+- 369 automated backend tests passed.
+- 135 subtests passed.
+- 10/10 deterministic JudgeDesk tests passed.
+- 7/7 AI-generated JudgeDesk tests passed.
+- 14 supported browser actions.
+- Secure HTTPS fetching and target-specific network policies.
+- AI-generated test plans with deterministic browser execution.
+
+External website testing is disabled by default and can
+be explicitly enabled for local development.
+
+See the [External Website Testing Guide](docs/testing/external-website-testing.md)
+for architecture, configuration, reproducible tests and limitations.

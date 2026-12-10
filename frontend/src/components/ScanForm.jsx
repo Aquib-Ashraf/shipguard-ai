@@ -1,6 +1,36 @@
 import { getDemoTarget } from "../utils/demoTargets";
 import { useState } from "react";
 
+const JUDGEDESK_URL = "https://judgedesk.onrender.com/";
+
+const EXTERNAL_ENABLED =
+  import.meta.env.DEV &&
+  import.meta.env.VITE_ENABLE_EXTERNAL_TARGETS === "true";
+
+const JUDGEDESK_REQUIREMENTS = `Test the JudgeDesk homepage and room-entry form.
+
+1. Homepage must return HTTP 200.
+2. Room Id and Your Name inputs must be editable.
+3. Join Room must be disabled when either field is empty.
+4. Create ID must generate a nonempty room ID.
+5. Both populated fields must enable Join Room.
+6. Clearing either field must disable Join Room.
+7. Entered values must be retained.
+
+Only click Create ID. Never click Join Room.
+
+Use only synthetic inputs:
+shipguard-test-room
+ShipGuard Tester
+An empty string for clearing fields.
+
+Use plain CSS selectors:
+input[placeholder="Room Id"]
+input[placeholder="Your Name"]
+
+Use assert_enabled, assert_disabled, assert_editable,
+assert_not_empty and assert_value where appropriate.`;
+
 const DEMO_REQUIREMENTS = `Verify the following functionality:
 
 1. Valid credentials must allow login.
@@ -34,6 +64,7 @@ export default function ScanForm({
 
   function selectDemo(version) {
     setUrl(getDemoTarget(version));
+    setRequirements(DEMO_REQUIREMENTS);
   }
 
   return (
@@ -87,11 +118,25 @@ export default function ScanForm({
                 Use {version} DemoShop
               </button>
             ))}
+
+            {EXTERNAL_ENABLED && (
+              <button
+                type="button"
+                data-testid="select-judgedesk"
+                disabled={busy}
+                onClick={() => {
+                  setUrl(JUDGEDESK_URL);
+                  setRequirements(JUDGEDESK_REQUIREMENTS);
+                }}
+                className="rounded-lg border border-teal-700 px-3 py-2 text-xs text-teal-300 hover:bg-teal-950 disabled:opacity-50"
+              >
+                Use JudgeDesk
+              </button>
+            )}
           </div>
 
           <p className="mt-3 text-xs text-slate-500">
-            Only explicitly authorized DemoShop environments
-            are supported.
+            Only explicitly authorized website targets are supported.
           </p>
         </div>
 
@@ -108,10 +153,16 @@ export default function ScanForm({
               type="button"
               data-testid="load-demo-requirements"
               disabled={busy}
-              onClick={() => setRequirements(DEMO_REQUIREMENTS)}
+              onClick={() =>
+                setRequirements(
+                  url.trim() === JUDGEDESK_URL
+                    ? JUDGEDESK_REQUIREMENTS
+                    : DEMO_REQUIREMENTS
+                )
+              }
               className="text-xs font-medium text-teal-400 hover:text-teal-300 disabled:opacity-50"
             >
-              Load demo requirements
+              Load target requirements
             </button>
           </div>
 

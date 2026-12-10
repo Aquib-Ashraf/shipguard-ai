@@ -250,7 +250,21 @@ async def discover_website(
 
         return failure("browser_timeout")
 
-    except BrowserServiceError:
+    except BrowserServiceError as error:
+        cause = error.__cause__
+
+        if isinstance(
+            cause,
+            DiscoveryNavigationError,
+        ):
+            return failure(cause.code)
+
+        if isinstance(
+            cause,
+            DiscoverySecurityError,
+        ):
+            return failure(cause.code)
+
         logger.warning(
             "Browser discovery failed at stage=%s",
             stage,

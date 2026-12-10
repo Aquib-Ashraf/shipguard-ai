@@ -62,8 +62,18 @@ async def navigate_to_target(
 
         # Wait for the rendered React storefront,
         # rather than only the initial HTML document.
-        await page.get_by_test_id(
-            "demo-shop"
+        from app.services.targets.registry import get_target_profile
+
+        profile = get_target_profile(target_url)
+
+        if profile is None:
+            raise DiscoveryNavigationError(
+                "unauthorized_navigation",
+                "Target profile unavailable.",
+            )
+
+        await page.locator(
+            profile.readiness_selector
         ).wait_for(
             state="visible",
             timeout=(
