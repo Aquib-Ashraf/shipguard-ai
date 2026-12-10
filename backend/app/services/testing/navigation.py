@@ -99,6 +99,25 @@ def resolve_navigation_url(
             "The navigation path is invalid.",
         )
 
+    if destination == "@about":
+        version = urlsplit(target_url).path.rstrip("/").split("/")[-1]
+
+        if version not in {"buggy", "fixed"}:
+            raise InvalidTestError(
+                "invalid_navigation_path",
+                "Unsupported demo environment.",
+            )
+
+        resolved = urljoin(
+            target_url,
+            f"/api/demo/{version}/about",
+        )
+
+        return validate_destination(
+            resolved,
+            target_url,
+        )
+
     if destination in {".", "./"}:
         return target_url
 

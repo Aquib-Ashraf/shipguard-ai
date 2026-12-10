@@ -56,8 +56,10 @@ def elapsed_ms(started: float) -> int:
     )
 
 
-async def run_scan(
+async def run_core_scan(
     request: ScanRequest,
+    *,
+    capture_plan=None,
 ) -> ScanResponse:
 
     started = time.monotonic()
@@ -224,6 +226,9 @@ async def run_scan(
                 ),
             )
 
+            if capture_plan is not None:
+                capture_plan(generated.plan)
+
             planning = ScanPlanningResult(
                 plan_id=generated.plan.plan_id,
                 plan_name=generated.plan.name,
@@ -351,3 +356,133 @@ async def run_scan(
             "internal_error",
             "An unexpected scan error occurred.",
         )
+
+
+
+async def run_scan(
+    request: ScanRequest,
+) -> ScanResponse:
+
+    from app.services.analysis.service import (
+        failure_analyzer,
+    )
+
+    from app.services.persistence.repository import (
+        scan_repository,
+    )
+
+    started = time.monotonic()
+
+    captured_plans = []
+
+    result = await run_core_scan(
+        request,
+        capture_plan=captured_plans.append,
+    )
+
+    if result.execution is None:
+        return result
+
+    analysis = await failure_analyzer.analyze(
+        execution=result.execution,
+        discovery=result.discovery,
+        requirements=request.requirements,
+    )
+
+    result = ScanResponse.model_validate({
+        **result.model_dump(),
+        "analysis": analysis.model_dump(),
+        "duration_ms": elapsed_ms(started),
+    })
+
+    try:
+        if len(captured_plans) != 1:
+            raise ValueError("Missing validated plan")
+
+        plan = captured_plans[0]
+
+        # Persistence is restricted to synthetic demo inputs.
+        allowed_inputs = {
+            "",
+            "demo@example.com",
+            "Demo123!",
+            "wrongpassword",
+            "wrong-password",
+            "WrongPassword",
+            "WrongPassword123!",
+            "invalid",
+            "invalid-email",
+            "invalid@example.com",
+            "wrong@example.com",
+            "headphones",
+            "wireless mouse",
+            "keyboard",
+            "smartwatch",
+            "nonexistent",
+            "nonexistentproduct",
+        }
+
+        for test in plan.tests:
+            for step in test.steps:
+                if step.action == "fill":
+                    if (
+                        step.value not in allowed_inputs
+                        and step.value.lower()
+                        not in allowed_inputs
+                    ):
+                        raise ValueError(
+                            "Non-allowlisted demo input"
+                        )
+
+        scan_repository.initialize()
+
+        metadata = scan_repository.save(
+            scan_id=result.scan_id,
+            target_url=result.target_url,
+            requirements=request.requirements,
+            ai_model=result.planning.model,
+            plan=plan,
+            execution=result.execution,
+            report=result.model_dump(mode="json"),
+            duration_ms=result.duration_ms,
+        )
+
+        return ScanResponse.model_validate({
+            **result.model_dump(),
+            "persisted": True,
+            "created_at": metadata["created_at"],
+            "plan_hash": metadata["plan_hash"],
+        })
+
+    except Exception as exc:
+
+        safe_reasons = {
+            "Missing validated plan": "missing_plan",
+            "Non-allowlisted demo input": "unsafe_demo_input",
+            "Report contains detectable sensitive data.": "sensitive_data",
+            "Plan ID mismatch.": "plan_id_mismatch",
+            "Target URL mismatch.": "target_mismatch",
+            "Execution test IDs mismatch.": "test_id_mismatch",
+            "Scan exceeds the storage size limit.": "report_too_large",
+            "The scan storage limit has been reached.": "storage_full",
+        }
+
+        reason = safe_reasons.get(
+            str(exc),
+            "unexpected_storage_error",
+        )
+
+        logger.warning(
+            "Scan persistence failed: %s (%s)",
+            reason,
+            type(exc).__name__,
+        )
+
+        return ScanResponse.model_validate({
+            **result.model_dump(),
+            "persisted": False,
+            "storage_warning": (
+                "The scan completed, but its report "
+                "could not be saved safely."
+            ),
+        })

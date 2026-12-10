@@ -3,7 +3,7 @@ const API_BASE_URL = (
   "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-const REQUEST_TIMEOUT_MS = 700000;
+const REQUEST_TIMEOUT_MS = 1400000;
 
 export class ScanApiError extends Error {
   constructor(message, code = "scan_failed", result = null) {

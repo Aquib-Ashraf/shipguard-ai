@@ -21,6 +21,8 @@ from app.services.ai.errors import (
     GeminiInvalidResponseError,
 )
 
+from app.core.privacy import redact_text
+
 
 MAX_RESPONSE_LENGTH = 250_000
 
@@ -89,6 +91,10 @@ class GeminiClient:
         system_instruction: str,
         output_schema: dict,
     ) -> GeminiGeneration:
+
+
+        prompt = redact_text(prompt)
+        system_instruction = redact_text(system_instruction)
 
         if not gemini_settings.is_configured:
             raise GeminiConfigurationError()

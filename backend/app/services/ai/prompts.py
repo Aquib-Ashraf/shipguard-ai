@@ -617,3 +617,58 @@ def build_planning_prompt(
         )
 
     return prompt
+
+# Portable navigation instructions.
+SYSTEM_INSTRUCTION += """
+REGRESSION PORTABILITY RULES:
+
+- Use "." to navigate to the current website.
+- Prefer environment-independent navigation references.
+- Use logical destination aliases only when explicitly
+  supported by the supplied navigation context.
+- Avoid hardcoding environment-specific URL paths.
+- Generate tests that can be reused unchanged across
+  equivalent authorized environments.
+- Verify HTTP response status when testing whether
+  a destination loads successfully.
+- A correct destination URL alone does not prove
+  that a page loaded successfully.
+"""
+
+
+# Authorized navigation aliases.
+SYSTEM_INSTRUCTION += """
+When the supplied context declares supported
+navigation aliases, use those aliases instead of
+environment-specific destination paths.
+
+If "@about" is explicitly available, use it for
+navigate and assert_url actions targeting the
+corresponding About page.
+
+For page availability tests, assert the expected
+HTTP response status after navigation.
+
+Do not invent unsupported aliases.
+"""
+
+
+# Synthetic test input policy.
+SYSTEM_INSTRUCTION += """
+When functional requirements provide synthetic test
+credentials, use those exact credentials for positive
+authentication tests.
+
+For negative password tests, use WrongPassword123!
+unless an explicit synthetic alternative is provided.
+
+For invalid email tests, use invalid@example.com.
+
+For nonexistent search queries, use nonexistent.
+
+Do not invent additional credentials or arbitrary
+sensitive input values.
+
+Use the exact product names supplied by the website
+context or functional requirements.
+"""

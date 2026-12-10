@@ -107,6 +107,26 @@ async def discovery_validation_handler(
 
     if (
         request.method == "POST"
+        and request.url.path == "/api/regression"
+    ):
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": {
+                    "code": "invalid_regression_request",
+                    "message": (
+                        "Provide a valid original scan ID "
+                        "and an authorized target URL."
+                    ),
+                },
+            },
+            headers={
+                "Cache-Control": "no-store",
+            },
+        )
+
+    if (
+        request.method == "POST"
         and request.url.path == "/api/scan"
     ):
         return JSONResponse(

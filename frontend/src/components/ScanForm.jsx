@@ -32,7 +32,7 @@ export default function ScanForm({
   }
 
   function selectDemo(version) {
-    setUrl(`${window.location.origin}/demo/${version}`);
+    setUrl(`${(`http://127.0.0.1:${window.location.port === "4173" ? "4173" : "5173"}`)}/demo/${version}`);
   }
 
   return (

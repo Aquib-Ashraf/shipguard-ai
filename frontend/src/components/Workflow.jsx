@@ -36,7 +36,7 @@ function Workflow() {
       </h2>
 
       <p className="mb-5 mt-1 text-sm text-slate-500">
-        Planned automated testing workflow
+        Automated testing workflow
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

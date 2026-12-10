@@ -573,6 +573,19 @@ def build_discovery_context(
         website_data["visible_text"] = visible_text
 
     context = {
+        "supported_navigation_aliases": {
+            "@about": {
+                "description": (
+                    "About page belonging to the "
+                    "currently authorized environment."
+                ),
+                "actions": ["navigate", "assert_url"],
+            }
+        } if urlsplit(target_url).path in {
+            "/demo/buggy",
+            "/demo/fixed",
+        } else {},
+
         "context_version": "1.0",
         "requirements_provided": bool(requirements),
         "user_requirements": requirements,

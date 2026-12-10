@@ -1,3 +1,5 @@
+from app.api.history import router as history_router
+from app.api.reports import router as reports_router
 from app.api.dev_testing import router as dev_testing_router
 from app.api.test_execution import router as test_execution_router
 from fastapi import FastAPI
@@ -90,3 +92,6 @@ app.include_router(
     scan_router,
     prefix="/api",
 )
+
+
+app.include_router(history_router, prefix="/api")

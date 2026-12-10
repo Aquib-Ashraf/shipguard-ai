@@ -9,6 +9,7 @@ from pydantic import (
 )
 
 from app.schemas.discovery import DiscoveryResponse
+from app.schemas.failure_analysis import FailureAnalysisResponse
 
 from app.schemas.test_execution import (
     ExecuteTestsResponse,
@@ -204,6 +205,15 @@ class ScanResponse(ScanModel):
     planning: ScanPlanningResult | None = None
 
     execution: ExecuteTestsResponse | None = None
+
+    analysis: FailureAnalysisResponse | None = None
+
+    persisted: bool = False
+    created_at: str | None = None
+    plan_hash: str | None = None
+    storage_warning: str | None = None
+
+
 
     stages: list[ScanStageResult] = Field(
         min_length=4,
