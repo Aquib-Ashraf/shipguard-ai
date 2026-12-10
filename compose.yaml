@@ -1,8 +1,12 @@
 services:
   shipguard:
+    security_opt:
+      - seccomp:./docker/security/seccomp_profile.json
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VITE_ENABLE_EXTERNAL_TARGETS: "true"
 
     image: shipguard-ai:local
 
@@ -13,15 +17,19 @@ services:
       - backend/.env
 
     environment:
-      ENABLE_EXTERNAL_TARGETS: "false"
+      ENABLE_EXTERNAL_TARGETS: "true"
       ENVIRONMENT: production
       DISCOVERY_ALLOWED_ORIGINS: "http://127.0.0.1:8000"
-      GEMINI_MODEL: gemini-3.6-flash
+      GEMINI_MODEL: gemini-3.5-flash-lite
       GEMINI_TIMEOUT_MS: "120000"
 
     volumes:
-      - shipguard-storage:/app/backend/storage
-      - shipguard-artifacts:/app/backend/artifacts
+      - shipguard-public-storage:/app/backend/storage
+      - shipguard-public-artifacts:/app/backend/artifacts
+
+    cpus: 2.0
+    mem_limit: 3g
+    pids_limit: 512
 
     shm_size: "1gb"
 
@@ -41,5 +49,5 @@ services:
       start_period: 30s
 
 volumes:
-  shipguard-storage:
-  shipguard-artifacts:
+  shipguard-public-storage:
+  shipguard-public-artifacts:

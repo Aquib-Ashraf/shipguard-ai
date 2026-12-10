@@ -8,7 +8,16 @@ from app.core.browser_config import SCREENSHOT_DIR
 
 async def capture_discovery_screenshot(
     page: Page,
-) -> str:
+) -> str | None:
+    from app.core.config import settings
+    from app.services.targets.registry import JUDGEDESK_URL
+
+    if (
+        settings.environment == "production"
+        and page.url == JUDGEDESK_URL
+    ):
+        return None
+
     SCREENSHOT_DIR.mkdir(
         parents=True,
         exist_ok=True,
@@ -27,7 +36,7 @@ async def capture_discovery_screenshot(
     try:
         await page.screenshot(
             path=str(screenshot_path),
-            full_page=True,
+            full_page=False,
             animations="disabled",
             timeout=10000,
             mask=[

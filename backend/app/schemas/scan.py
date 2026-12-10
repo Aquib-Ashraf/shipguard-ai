@@ -167,6 +167,17 @@ class ScanTokenUsage(ScanModel):
 
 class ScanPlanningResult(ScanModel):
 
+    source: Literal[
+        "ai_generated",
+        "deterministic_fallback",
+    ] = "ai_generated"
+
+    fallback_reason: Literal[
+        "gemini_unavailable",
+        "gemini_rate_limited",
+        "gemini_timeout",
+    ] | None = None
+
     plan_id: str
 
     plan_name: str

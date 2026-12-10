@@ -5,6 +5,8 @@ import socket
 import ssl
 import certifi
 
+from app.services.targets.network_budget import ExternalNetworkBudget
+
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -84,6 +86,7 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
 def fetch_external_sync(
     url: str,
     method: str,
+    budget: ExternalNetworkBudget | None = None,
 ) -> ExternalResponse:
 
     from app.services.targets.registry import (
@@ -135,7 +138,33 @@ def fetch_external_sync(
         if 300 <= response.status < 400:
             raise ValueError("Redirect blocked")
 
-        body = response.read(MAX_RESPONSE_BYTES + 1)
+        encoding = response.getheader(
+            "Content-Encoding", "identity"
+        ).strip().lower()
+
+        if encoding != "identity":
+            raise ValueError("Compressed response blocked")
+
+        chunks = []
+        size = 0
+
+        while True:
+            chunk = response.read(
+                min(65536, MAX_RESPONSE_BYTES + 1 - size)
+            )
+            if not chunk:
+                break
+
+            size += len(chunk)
+            if budget is not None:
+                budget.consume(len(chunk))
+
+            if size > MAX_RESPONSE_BYTES:
+                raise ValueError("Response exceeds size limit")
+
+            chunks.append(chunk)
+
+        body = b"".join(chunks)
 
         if len(body) > MAX_RESPONSE_BYTES:
             raise ValueError("Response exceeds size limit")
@@ -170,16 +199,37 @@ def fetch_external_sync(
         connection.close()
 
 
+
 async def fetch_external(
     url: str,
     method: str,
+    budget: ExternalNetworkBudget | None = None,
 ) -> ExternalResponse:
 
+    budget = budget or ExternalNetworkBudget()
+    budget.acquire()
+
+    def worker():
+        try:
+            return fetch_external_sync(url, method, budget)
+        finally:
+            budget.release()
+
+    try:
+        future = asyncio.get_running_loop().run_in_executor(
+            None, worker
+        )
+    except BaseException:
+        budget.release()
+        raise
+
+    def observe_completion(completed):
+        if not completed.cancelled():
+            completed.exception()
+
+    future.add_done_callback(observe_completion)
+
     return await asyncio.wait_for(
-        asyncio.to_thread(
-            fetch_external_sync,
-            url,
-            method,
-        ),
+        asyncio.shield(future),
         timeout=30,
     )

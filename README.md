@@ -774,3 +774,35 @@ be explicitly enabled for local development.
 
 See the [External Website Testing Guide](docs/testing/external-website-testing.md)
 for architecture, configuration, reproducible tests and limitations.
+
+## Final Release
+
+ShipGuard AI supports three authorized testing targets:
+
+- Buggy DemoShop
+- Fixed DemoShop
+- JudgeDesk
+
+### Verified Results
+
+- 397 backend tests passed.
+- 135 subtests passed.
+- All four seeded DemoShop defects detected.
+- All eight Fixed DemoShop tests passed.
+- All ten JudgeDesk functional tests passed.
+- Regression testing confirmed all four defects resolved.
+- Exact original test plan reuse verified.
+- Automatic deterministic fallback during Gemini outages.
+- Production Chromium sandbox and network isolation.
+
+### Live Application
+
+https://circles-confidential-exclusively-lounge.trycloudflare.com/
+
+### Detailed Verification
+
+See [Final Verification](docs/testing/final-verification.md).
+
+The live application uses a temporary Cloudflare tunnel.
+AI-generated planning depends on Gemini availability.
+Deterministic fallback reports are explicitly identified.

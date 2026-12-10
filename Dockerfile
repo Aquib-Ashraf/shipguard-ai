@@ -12,7 +12,8 @@ COPY frontend/ ./
 ENV VITE_API_BASE_URL=""
 ENV VITE_DEMO_TARGET_ORIGIN="http://127.0.0.1:8000"
 
-ENV VITE_ENABLE_EXTERNAL_TARGETS="false"
+ARG VITE_ENABLE_EXTERNAL_TARGETS=false
+ENV VITE_ENABLE_EXTERNAL_TARGETS=${VITE_ENABLE_EXTERNAL_TARGETS}
 
 RUN npm run build
 
@@ -34,7 +35,7 @@ COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libatomic1 \
+    && apt-get install -y --no-install-recommends libatomic1 util-linux \
     && rm -rf /var/lib/apt/lists/*
 
 RUN python -m playwright install --with-deps chromium
@@ -48,6 +49,10 @@ RUN groupadd --gid 10001 shipguard \
        --create-home shipguard \
     && mkdir -p /app/backend/storage /app/backend/artifacts \
     && chown -R shipguard:shipguard /app
+
+COPY docker/security/chromium-isolated /usr/local/bin/shipguard-chromium
+
+RUN chmod 755 /usr/local/bin/shipguard-chromium
 
 USER shipguard
 

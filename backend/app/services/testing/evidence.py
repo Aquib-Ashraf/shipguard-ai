@@ -27,6 +27,15 @@ async def capture_failure_screenshot(
     session: TestBrowserSession,
 ) -> str | None:
 
+    from app.core.config import settings
+    from app.services.targets.registry import JUDGEDESK_URL
+
+    if (
+        settings.environment == "production"
+        and session.target_url == JUDGEDESK_URL
+    ):
+        return None
+
     page = session.page
     screenshot_path = None
 
@@ -64,7 +73,7 @@ async def capture_failure_screenshot(
             await page.screenshot(
                 path=str(screenshot_path),
                 type="png",
-                full_page=True,
+                full_page=False,
                 animations="disabled",
                 timeout=(
                     testing_config.screenshot_timeout_ms

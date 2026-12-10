@@ -1,4 +1,8 @@
 import asyncio
+from app.services.targets.network_budget import (
+    ExternalNetworkBudget,
+    NetworkBudgetExceeded,
+)
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -119,6 +123,7 @@ async def install_network_guard(
     target_url = validate_target_url(target_url)
 
     evidence = BrowserEvidence()
+    external_budget = ExternalNetworkBudget()
 
     handled_failures = set()
 
@@ -168,6 +173,7 @@ async def install_network_guard(
                 external = await fetch_external(
                     request.url,
                     request.method.upper(),
+                    budget=external_budget,
                 )
 
                 await route.fulfill(
@@ -201,6 +207,20 @@ async def install_network_guard(
                 return
 
             await route.fulfill(response=upstream)
+
+        except NetworkBudgetExceeded:
+            mark_navigation_blocked(request)
+            evidence.truncated = True
+            handled_failures.add(request)
+
+            record_failed_request(
+                evidence,
+                request,
+                reason="External network budget exceeded",
+                blocked=True,
+            )
+
+            await route.abort("blockedbyclient")
 
         except asyncio.CancelledError:
             raise

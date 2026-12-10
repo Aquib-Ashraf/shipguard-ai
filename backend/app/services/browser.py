@@ -1,4 +1,5 @@
 import logging
+import os
 
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -44,7 +45,41 @@ class BrowserService:
 
         async with async_playwright() as playwright:
 
+            from app.core.config import settings
+
+            launch_options = {}
+
+            if settings.environment == "production":
+                launch_options = {
+                    "chromium_sandbox": True,
+                    "executable_path": (
+                        "/usr/local/bin/shipguard-chromium"
+                    ),
+                    "env": {
+                        **{
+                            key: value
+                            for key, value in os.environ.items()
+                            if key in {
+                                "PATH", "HOME", "LANG",
+                                "LC_ALL", "TMPDIR",
+                            }
+                        },
+                        "SHIPGUARD_CHROMIUM_EXECUTABLE": (
+                            playwright.chromium.executable_path
+                        ),
+                    },
+                    "args": [
+                        "--proxy-server=http://127.0.0.1:1",
+                        "--proxy-bypass-list=<-loopback>",
+                        "--disable-quic",
+                        "--disable-background-networking",
+                        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+                        "--host-resolver-rules=MAP * ~NOTFOUND",
+                    ],
+                }
+
             browser = await playwright.chromium.launch(
+                **launch_options,
                 headless=True,
                 timeout=(
                     browser_settings.browser_launch_timeout_ms
