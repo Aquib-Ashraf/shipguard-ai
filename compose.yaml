@@ -25,6 +25,10 @@ services:
       - shipguard-storage:/app/backend/storage
       - shipguard-artifacts:/app/backend/artifacts
 
+    cpus: 2.0
+    mem_limit: 3g
+    pids_limit: 512
+
     shm_size: "1gb"
 
     init: true
