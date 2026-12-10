@@ -373,6 +373,18 @@ async def run_scan(
 
     started = time.monotonic()
 
+    from app.core.config import settings
+    from app.core.public_scan_policy import get_public_requirements
+
+    if settings.environment == "production":
+        request = request.model_copy(
+            update={
+                "requirements": get_public_requirements(
+                    request.url
+                )
+            }
+        )
+
     captured_plans = []
 
     result = await run_core_scan(
