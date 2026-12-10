@@ -1,3 +1,4 @@
+import TestExecutionDiagnostics from "../components/TestExecutionDiagnostics";
 import Header from '../components/Header'
 import ScanForm from '../components/ScanForm'
 import Workflow from '../components/Workflow'
@@ -60,7 +61,9 @@ function HomePage() {
           <DemoEnvironments />
         </div>
 
-        <Workflow />
+        <div className="mb-12">
+          <TestExecutionDiagnostics />
+        </div>
 
         <Workflow />
       </main>

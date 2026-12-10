@@ -1,4 +1,5 @@
 import logging
+
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -37,39 +38,75 @@ class BrowserService:
     """Reusable asynchronous Chromium automation service."""
 
     @asynccontextmanager
-    async def session(self,*,restricted: bool = False,) -> AsyncIterator[BrowserSession]:
-        browser: Browser | None = None
-        context: BrowserContext | None = None
+    async def launch_browser(
+        self,
+    ) -> AsyncIterator[Browser]:
+
+        async with async_playwright() as playwright:
+
+            browser = await playwright.chromium.launch(
+                headless=True,
+                timeout=(
+                    browser_settings.browser_launch_timeout_ms
+                ),
+            )
+
+            try:
+                yield browser
+
+            finally:
+                await browser.close()
+
+    @asynccontextmanager
+    async def isolated_context(
+        self,
+        browser: Browser,
+        *,
+        restricted: bool = False,
+    ) -> AsyncIterator[BrowserContext]:
+
+        context = await browser.new_context(
+            viewport={
+                "width": (
+                    browser_settings.browser_viewport_width
+                ),
+                "height": (
+                    browser_settings.browser_viewport_height
+                ),
+            },
+            service_workers=(
+                "block" if restricted else "allow"
+            ),
+        )
 
         try:
-            async with async_playwright() as playwright:
-                try:
-                    browser = await playwright.chromium.launch(
-                        headless=True,
-                        timeout=(
-                            browser_settings.browser_launch_timeout_ms
-                        ),
-                    )
+            context.set_default_navigation_timeout(
+                browser_settings.browser_navigation_timeout_ms
+            )
 
-                    context = await browser.new_context(
-                        viewport={
-                            "width": (
-                                browser_settings.browser_viewport_width
-                            ),
-                            "height": (
-                                browser_settings.browser_viewport_height
-                            ),
-                        },
-                        service_workers="block" if restricted else "allow",
-                    )
+            context.set_default_timeout(
+                browser_settings.browser_action_timeout_ms
+            )
 
-                    context.set_default_navigation_timeout(
-                        browser_settings.browser_navigation_timeout_ms
-                    )
+            yield context
 
-                    context.set_default_timeout(
-                        browser_settings.browser_action_timeout_ms
-                    )
+        finally:
+            await context.close()
+
+    @asynccontextmanager
+    async def session(
+        self,
+        *,
+        restricted: bool = False,
+    ) -> AsyncIterator[BrowserSession]:
+
+        try:
+            async with self.launch_browser() as browser:
+
+                async with self.isolated_context(
+                    browser,
+                    restricted=restricted,
+                ) as context:
 
                     page = await context.new_page()
 
@@ -87,38 +124,44 @@ class BrowserService:
 
                     yield session
 
-                finally:
-                    try:
-                        if context is not None:
-                            await context.close()
-                    finally:
-                        if browser is not None:
-                            await browser.close()
-
         except Exception as exc:
-            logger.exception("Browser session failed")
+
+            logger.error(
+                "Browser session failed: %s",
+                type(exc).__name__,
+            )
 
             raise BrowserServiceError(
-                f"Browser session failed: {exc}"
+                "Browser session failed"
             ) from exc
 
-    async def capture_screenshot(self, page: Page) -> Path:
-        """Capture a screenshot with a safe, unique filename."""
+    async def capture_screenshot(
+        self,
+        page: Page,
+    ) -> Path:
 
-        SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
-
-        timestamp = datetime.now(timezone.utc).strftime(
-            "%Y%m%dT%H%M%S%fZ"
+        SCREENSHOT_DIR.mkdir(
+            parents=True,
+            exist_ok=True,
         )
 
-        filename = f"browser-{timestamp}-{uuid4().hex}.png"
+        timestamp = datetime.now(
+            timezone.utc
+        ).strftime("%Y%m%dT%H%M%S%fZ")
+
+        filename = (
+            f"browser-{timestamp}-{uuid4().hex}.png"
+        )
+
         screenshot_path = SCREENSHOT_DIR / filename
 
         await page.screenshot(
             path=str(screenshot_path),
             full_page=True,
             type="png",
-            timeout=browser_settings.browser_action_timeout_ms,
+            timeout=(
+                browser_settings.browser_action_timeout_ms
+            ),
         )
 
         return screenshot_path

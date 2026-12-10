@@ -1,3 +1,5 @@
+from app.api.dev_testing import router as dev_testing_router
+from app.api.test_execution import router as test_execution_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -69,4 +71,16 @@ app.mount(
         follow_symlink=False,
     ),
     name="screenshots",
+)
+
+
+app.include_router(
+    test_execution_router,
+    prefix="/api",
+)
+
+
+app.include_router(
+    dev_testing_router,
+    prefix="/api",
 )

@@ -52,6 +52,8 @@ def is_allowed_request(
     method: str,
     resource_type: str,
     target_url: str,
+    *,
+    allow_test_navigation: bool = False,
 ) -> bool:
     if method.upper() not in {"GET", "HEAD"}:
         return False
@@ -103,9 +105,28 @@ def is_allowed_request(
         return False
 
     if resource_type == "document":
+        if method.upper() != "GET":
+            return False
+
+        if url == target_url:
+            return True
+
+        if not allow_test_navigation:
+            return False
+
+        if target.path not in {
+            "/demo/buggy",
+            "/demo/fixed",
+        }:
+            return False
+
+        about_path = f"/api{target.path}/about"
+
         return (
-            url == target_url
-            and method.upper() == "GET"
+            path == about_path
+            and path in DEMO_API_PATHS
+            and not parsed.query
+            and url == target_origin + about_path
         )
 
     if path in DEMO_API_PATHS:

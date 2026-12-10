@@ -113,6 +113,8 @@ async def install_network_guard(
     context: BrowserContext,
     page: Page,
     target_url: str,
+    *,
+    allow_test_navigation: bool = False,
 ) -> BrowserEvidence:
     target_url = validate_target_url(target_url)
 
@@ -132,6 +134,7 @@ async def install_network_guard(
             request.method,
             request.resource_type,
             target_url,
+            allow_test_navigation=allow_test_navigation,
         )
 
         if not allowed:

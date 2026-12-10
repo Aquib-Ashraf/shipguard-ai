@@ -836,3 +836,108 @@ frontend integration and existing application behavior.
 - Deployment origins and network policies require separate
   configuration and verification.
 
+
+## Phase 5 — Deterministic Test Execution Engine
+
+ShipGuard AI includes a reusable browser-based test execution
+engine that executes validated JSON test plans independently
+of an AI model.
+
+### Capabilities
+
+- Strict Pydantic test plan validation.
+- Deterministic Playwright browser automation.
+- Isolated browser contexts for individual test cases.
+- Restricted navigation and network requests.
+- Configurable execution timeouts.
+- Structured step-level and test-level results.
+- Failure screenshots and expected-versus-actual evidence.
+- JavaScript and network error collection.
+- Frontend execution diagnostics and result filtering.
+
+### Supported operations
+
+| Operation | Purpose |
+| --- | --- |
+| navigate | Navigate to an authorized destination |
+| click | Click a selected element |
+| fill | Populate an input field |
+| assert_visible | Verify element visibility |
+| assert_hidden | Verify element is hidden or absent |
+| assert_text | Verify element text |
+| assert_count | Verify matching element count |
+| assert_value | Verify input value |
+| assert_url | Verify the current page URL |
+| assert_http_status | Verify observed HTTP status |
+
+### Execution statuses
+
+- PASSED: All required assertions succeeded.
+- FAILED: Observed behavior violated an assertion.
+- INVALID_TEST: Invalid test instructions.
+- ERROR: Execution infrastructure error.
+- INCONCLUSIVE: Insufficient evidence.
+- SKIPPED: Test was not executed.
+
+### API endpoints
+
+- POST /api/execute-tests
+- GET /api/dev/demoshop-test-plan
+
+### Verified regression baseline
+
+| Test case | Buggy | Fixed |
+| --- | --- | --- |
+| Homepage loads | PASS | PASS |
+| Empty credentials rejected | PASS | PASS |
+| Invalid email rejected | PASS | PASS |
+| Incorrect password rejected | FAIL | PASS |
+| Search returns matching products | FAIL | PASS |
+| Product added to cart | PASS | PASS |
+| Cart total reflects quantity | FAIL | PASS |
+| About page loads successfully | FAIL | PASS |
+
+| Metric | Buggy | Fixed |
+| --- | ---: | ---: |
+| Total tests | 8 | 8 |
+| Passed | 4 | 8 |
+| Failed | 4 | 0 |
+| Pass rate | 50% | 100% |
+
+The four failures in the buggy environment are intentional
+controlled defects.
+
+### Backend verification
+
+Run from the backend directory with the virtual environment
+activated and both development servers running:
+
+```bash
+python -m unittest discover -s tests -v
+python -u -m scripts.verify_testing_browser
+python -u -m scripts.verify_demoshop_suite
+python -u -m scripts.verify_execution_frontend
+```
+
+### Frontend verification
+
+Run from the frontend directory:
+
+```bash
+npm run lint
+npm run build
+```
+
+### Current limitations
+
+- Execution is restricted to configured authorized environments.
+- Test plans support a bounded set of browser operations.
+- Arbitrary generated executable code is not supported.
+- AI-powered test generation is not yet integrated.
+- Persistent execution history is not yet implemented.
+- The primary Start Scan workflow is not yet enabled.
+
+The execution engine is intentionally independent of the
+future AI test planner, allowing test plans to be validated,
+executed and verified deterministically.
+
