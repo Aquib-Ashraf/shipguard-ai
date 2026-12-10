@@ -1,8 +1,5 @@
 from collections import deque
 from time import monotonic
-import base64
-import os
-import secrets
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -20,24 +17,6 @@ PUBLIC_PATHS = frozenset({
 
 
 def configure_deployment_security(app: FastAPI) -> None:
-    username = os.environ.get(
-        "DEPLOYMENT_USERNAME", "shipguard"
-    )
-
-    password = os.environ.get(
-        "DEPLOYMENT_PASSWORD", ""
-    )
-
-    if len(password) < 16:
-        raise RuntimeError(
-            "Production requires a deployment password "
-            "of at least 16 characters."
-        )
-
-    expected = base64.b64encode(
-        f"{username}:{password}".encode("utf-8")
-    ).decode("ascii")
-
     operation_requests = deque()
 
     @app.middleware("http")
@@ -47,32 +26,6 @@ def configure_deployment_security(app: FastAPI) -> None:
         if request.method in {"GET", "HEAD"}:
             if path in PUBLIC_PATHS or path.startswith("/assets/"):
                 return await call_next(request)
-
-        authorization = request.headers.get(
-            "Authorization", ""
-        )
-
-        scheme, _, credentials = authorization.partition(" ")
-
-        authorized = (
-            scheme.lower() == "basic"
-            and secrets.compare_digest(
-                credentials.encode("utf-8"),
-                expected.encode("ascii"),
-            )
-        )
-
-        if not authorized:
-            return JSONResponse(
-                status_code=401,
-                content={
-                    "detail": "Deployment access required."
-                },
-                headers={
-                    "WWW-Authenticate": 'Basic realm="ShipGuard AI"',
-                    "Cache-Control": "no-store",
-                },
-            )
 
         if path.startswith("/api/") and path not in {
             "/api/health",
