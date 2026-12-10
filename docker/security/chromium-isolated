@@ -1,0 +1,11 @@
+#!/bin/sh
+
+set -eu
+
+: "${SHIPGUARD_CHROMIUM_EXECUTABLE:?Chromium executable is required}"
+
+exec unshare \
+    --user \
+    --map-current-user \
+    --net \
+    -- "$SHIPGUARD_CHROMIUM_EXECUTABLE" "$@"

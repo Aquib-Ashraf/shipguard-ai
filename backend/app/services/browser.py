@@ -1,4 +1,5 @@
 import logging
+import os
 
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -51,6 +52,22 @@ class BrowserService:
             if settings.environment == "production":
                 launch_options = {
                     "chromium_sandbox": True,
+                    "executable_path": (
+                        "/usr/local/bin/shipguard-chromium"
+                    ),
+                    "env": {
+                        **{
+                            key: value
+                            for key, value in os.environ.items()
+                            if key in {
+                                "PATH", "HOME", "LANG",
+                                "LC_ALL", "TMPDIR",
+                            }
+                        },
+                        "SHIPGUARD_CHROMIUM_EXECUTABLE": (
+                            playwright.chromium.executable_path
+                        ),
+                    },
                     "args": [
                         "--proxy-server=http://127.0.0.1:1",
                         "--proxy-bypass-list=<-loopback>",
