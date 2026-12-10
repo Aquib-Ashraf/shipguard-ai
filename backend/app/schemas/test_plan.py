@@ -87,6 +87,10 @@ class ActionType(str, Enum):
     FILL = "fill"
 
     ASSERT_VISIBLE = "assert_visible"
+    ASSERT_ENABLED = "assert_enabled"
+    ASSERT_DISABLED = "assert_disabled"
+    ASSERT_EDITABLE = "assert_editable"
+    ASSERT_NOT_EMPTY = "assert_not_empty"
     ASSERT_HIDDEN = "assert_hidden"
     ASSERT_TEXT = "assert_text"
     ASSERT_COUNT = "assert_count"
@@ -288,6 +292,30 @@ class FillStep(StepBase):
     value: InputText = Field(repr=False)
 
 
+class AssertEnabledStep(StepBase):
+    action: Literal["assert_enabled"]
+
+    selector: BrowserSelector
+
+
+class AssertDisabledStep(StepBase):
+    action: Literal["assert_disabled"]
+
+    selector: BrowserSelector
+
+
+class AssertEditableStep(StepBase):
+    action: Literal["assert_editable"]
+
+    selector: BrowserSelector
+
+
+class AssertNotEmptyStep(StepBase):
+    action: Literal["assert_not_empty"]
+
+    selector: BrowserSelector
+
+
 class AssertVisibleStep(StepBase):
     action: Literal["assert_visible"]
 
@@ -366,6 +394,10 @@ BrowserAction = Union[
 
 
 Assertion = Union[
+    AssertEnabledStep,
+    AssertDisabledStep,
+    AssertEditableStep,
+    AssertNotEmptyStep,
     AssertVisibleStep,
     AssertHiddenStep,
     AssertTextStep,
@@ -381,6 +413,10 @@ TestStep = Annotated[
         NavigateStep,
         ClickStep,
         FillStep,
+        AssertEnabledStep,
+        AssertDisabledStep,
+        AssertEditableStep,
+        AssertNotEmptyStep,
         AssertVisibleStep,
         AssertHiddenStep,
         AssertTextStep,
@@ -394,6 +430,10 @@ TestStep = Annotated[
 
 
 ASSERTION_ACTIONS = frozenset({
+    "assert_enabled",
+    "assert_disabled",
+    "assert_editable",
+    "assert_not_empty",
     "assert_visible",
     "assert_hidden",
     "assert_text",

@@ -179,6 +179,33 @@ async def observe_assertion(
             "The assertion target could not be located.",
         )
 
+    if action in {
+        "assert_enabled",
+        "assert_disabled",
+        "assert_editable",
+        "assert_not_empty",
+    }:
+        if action == "assert_enabled":
+            actual = await locator.is_enabled()
+
+        elif action == "assert_disabled":
+            actual = await locator.is_disabled()
+
+        elif action == "assert_editable":
+            actual = await locator.is_editable()
+
+        else:
+            value = await locator.input_value(
+                timeout=testing_config.action_timeout_ms,
+            )
+            actual = bool(value.strip())
+
+        return Observation(
+            expected=True,
+            actual=actual,
+            passed=actual,
+        )
+
     if action == "assert_text":
 
         actual = normalize_text(
@@ -275,6 +302,12 @@ async def perform_action(
     session: TestBrowserSession,
     step: TestStep,
 ) -> Observation:
+
+    from app.services.targets.execution_policy import (
+        validate_external_step,
+    )
+
+    validate_external_step(session.target_url, step)
 
     page = session.page
 

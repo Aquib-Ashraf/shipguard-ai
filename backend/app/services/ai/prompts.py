@@ -357,6 +357,22 @@ Do not generate arbitrary code.
 
 
 ACTION_CONTRACT = {
+    "assert_enabled": {
+        "required_fields": ["selector"],
+        "description": "Verify that an element is enabled.",
+    },
+    "assert_disabled": {
+        "required_fields": ["selector"],
+        "description": "Verify that an element is disabled.",
+    },
+    "assert_editable": {
+        "required_fields": ["selector"],
+        "description": "Verify that an input is editable.",
+    },
+    "assert_not_empty": {
+        "required_fields": ["selector"],
+        "description": "Verify that an input contains a non-whitespace value.",
+    },
     "navigate": {
         "required_fields": ["path"],
         "description": (

@@ -100,6 +100,18 @@ def validate_plan_navigation(
 
         for step in test.steps:
 
+            from app.services.targets.execution_policy import (
+                validate_external_step,
+            )
+
+            try:
+                validate_external_step(target_url, step)
+            except InvalidTestError:
+                raise GeneratedPlanValidationError(
+                    "A generated action is outside the "
+                    "authorized target interaction policy."
+                ) from None
+
             destination = None
 
             if step.action == "navigate":
