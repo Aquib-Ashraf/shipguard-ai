@@ -1,0 +1,353 @@
+import asyncio
+import logging
+import time
+
+from dataclasses import asdict
+from uuid import uuid4
+
+from app.core.scan_config import scan_settings
+
+from app.schemas.scan import (
+    SCAN_STAGE_ORDER,
+    ScanRequest,
+    ScanResponse,
+    ScanError,
+    ScanStageResult,
+    ScanPlanningResult,
+    ScanTokenUsage,
+)
+
+from app.services.discovery.service import (
+    discover_website,
+)
+
+from app.services.ai.planner import (
+    ai_planner,
+)
+
+from app.services.ai.errors import (
+    AIPlanningError,
+)
+
+from app.services.testing.executor import (
+    execute_test_suite,
+)
+
+from app.services.testing.navigation import (
+    validate_test_target,
+)
+
+from app.services.testing.errors import (
+    InvalidTestError,
+    TestingError,
+)
+
+
+logger = logging.getLogger(__name__)
+
+
+def elapsed_ms(started: float) -> int:
+
+    return max(
+        0,
+        int(
+            (time.monotonic() - started) * 1000
+        ),
+    )
+
+
+async def run_scan(
+    request: ScanRequest,
+) -> ScanResponse:
+
+    started = time.monotonic()
+
+    scan_id = uuid4().hex
+
+    target_url = ""
+
+    discovery = None
+    planning = None
+    execution = None
+
+    stages = {}
+
+    current_stage = "validation"
+
+    stage_started = time.monotonic()
+
+    def begin_stage(name):
+
+        nonlocal current_stage
+        nonlocal stage_started
+
+        current_stage = name
+        stage_started = time.monotonic()
+
+    def complete_stage():
+
+        stages[current_stage] = ScanStageResult(
+            stage=current_stage,
+            status="completed",
+            duration_ms=elapsed_ms(
+                stage_started
+            ),
+        )
+
+    def build_response(
+        status,
+        error=None,
+    ):
+
+        ordered_stages = [
+            stages.get(name)
+            or ScanStageResult(
+                stage=name,
+                status="skipped",
+                duration_ms=0,
+            )
+            for name in SCAN_STAGE_ORDER
+        ]
+
+        return ScanResponse(
+            scan_id=scan_id,
+            status=status,
+            target_url=target_url,
+            discovery=discovery,
+            planning=planning,
+            execution=execution,
+            stages=ordered_stages,
+            duration_ms=elapsed_ms(started),
+            error=error,
+        )
+
+    def fail(
+        code,
+        message,
+        *,
+        partial=False,
+    ):
+
+        error = ScanError(
+            stage=current_stage,
+            code=code,
+            message=message,
+        )
+
+        stages[current_stage] = ScanStageResult(
+            stage=current_stage,
+            status=(
+                "partial"
+                if partial
+                else "error"
+            ),
+            duration_ms=elapsed_ms(
+                stage_started
+            ),
+            error=error,
+        )
+
+        return build_response(
+            "partial" if partial else "error",
+            error,
+        )
+
+    try:
+
+        async with asyncio.timeout(
+            scan_settings.scan_timeout_ms / 1000
+        ):
+
+            # Stage 1: Validate the target.
+
+            begin_stage("validation")
+
+            try:
+
+                target_url = validate_test_target(
+                    request.url
+                )
+
+            except InvalidTestError as exc:
+
+                return fail(
+                    exc.code,
+                    "The website URL is invalid "
+                    "or is not an authorized target.",
+                )
+
+            complete_stage()
+
+            # Stage 2: Discover the website.
+
+            begin_stage("discovery")
+
+            discovery = await discover_website(
+                target_url
+            )
+
+            if discovery.status != "success":
+
+                return fail(
+                    (
+                        discovery.error.code
+                        if discovery.error
+                        else "discovery_failed"
+                    ),
+                    (
+                        discovery.error.message
+                        if discovery.error
+                        else "Website discovery failed."
+                    ),
+                )
+
+            if discovery.target_url != target_url:
+
+                discovery = None
+
+                return fail(
+                    "discovery_target_mismatch",
+                    "Discovery returned an unexpected target.",
+                )
+
+            complete_stage()
+
+            # Stage 3: Generate a validated AI plan.
+
+            begin_stage("planning")
+
+            generated = await ai_planner.generate_plan(
+                target_url=target_url,
+                discovery=discovery,
+                expected_functionality=(
+                    request.requirements
+                ),
+            )
+
+            planning = ScanPlanningResult(
+                plan_id=generated.plan.plan_id,
+                plan_name=generated.plan.name,
+                model=generated.model,
+                attempts=generated.attempts,
+                generated_test_count=(
+                    generated.generated_test_count
+                ),
+                duration_ms=generated.duration_ms,
+                token_usage=ScanTokenUsage(
+                    **asdict(generated.token_usage)
+                ),
+            )
+
+            complete_stage()
+
+            # Stage 4: Execute the validated plan.
+
+            begin_stage("execution")
+
+            execution = await execute_test_suite(
+                target_url,
+                generated.plan,
+            )
+
+            expected_ids = [
+                test.test_id
+                for test in generated.plan.tests
+            ]
+
+            actual_ids = [
+                test.test_id
+                for test in execution.results
+            ]
+
+            if (
+                execution.target_url != target_url
+                or execution.plan_id != planning.plan_id
+                or execution.summary.total
+                != planning.generated_test_count
+                or actual_ids != expected_ids
+            ):
+
+                execution = None
+
+                return fail(
+                    "execution_result_mismatch",
+                    "Execution results did not match "
+                    "the generated test plan.",
+                )
+
+            summary = execution.summary
+
+            incomplete = (
+                summary.invalid
+                + summary.errors
+                + summary.inconclusive
+                + summary.skipped
+            )
+
+            if execution.error is not None:
+
+                return fail(
+                    execution.error.code,
+                    execution.error.message,
+                    partial=True,
+                )
+
+            if incomplete:
+
+                return fail(
+                    "incomplete_test_execution",
+                    "One or more tests could not "
+                    "be reliably completed.",
+                    partial=True,
+                )
+
+            # Assertion failures are valid test
+            # outcomes, not workflow failures.
+
+            complete_stage()
+
+            return build_response("completed")
+
+    except asyncio.CancelledError:
+
+        raise
+
+    except TimeoutError:
+
+        return fail(
+            "scan_timeout",
+            "The scan exceeded its overall deadline.",
+        )
+
+    except AIPlanningError as exc:
+
+        return fail(
+            exc.code,
+            exc.message,
+        )
+
+    except TestingError as exc:
+
+        logger.warning(
+            "Scan execution service error: %s",
+            exc.code,
+        )
+
+        return fail(
+            "execution_service_error",
+            "The test execution service "
+            "could not complete the scan.",
+        )
+
+    except Exception as exc:
+
+        logger.error(
+            "Scan failed at stage=%s type=%s",
+            current_stage,
+            type(exc).__name__,
+        )
+
+        return fail(
+            "internal_error",
+            "An unexpected scan error occurred.",
+        )

@@ -20,6 +20,7 @@ from app.api.discovery import (
     discovery_validation_handler,
 )
 
+from app.api.scan import router as scan_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -82,5 +83,10 @@ app.include_router(
 
 app.include_router(
     dev_testing_router,
+    prefix="/api",
+)
+
+app.include_router(
+    scan_router,
     prefix="/api",
 )

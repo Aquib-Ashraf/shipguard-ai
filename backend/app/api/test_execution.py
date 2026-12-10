@@ -1,3 +1,5 @@
+from app.core.operation_lock import operation_lock
+
 import asyncio
 import logging
 
@@ -35,7 +37,7 @@ router = APIRouter(
     tags=["Test Execution"],
 )
 
-execution_lock = asyncio.Lock()
+execution_lock = operation_lock
 
 
 @router.post(

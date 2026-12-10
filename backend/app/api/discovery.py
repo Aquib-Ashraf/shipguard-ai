@@ -1,4 +1,4 @@
-import asyncio
+from app.core.operation_lock import operation_lock
 
 from fastapi import (
     APIRouter,
@@ -20,7 +20,7 @@ router = APIRouter(
     tags=["Website Discovery"]
 )
 
-discovery_lock = asyncio.Lock()
+discovery_lock = operation_lock
 
 
 ERROR_HTTP_STATUS = {
@@ -105,7 +105,29 @@ async def discovery_validation_handler(
             },
         )
 
+    if (
+        request.method == "POST"
+        and request.url.path == "/api/scan"
+    ):
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": {
+                    "code": "invalid_scan_request",
+                    "message": (
+                        "Provide a valid website URL "
+                        "and optional requirements "
+                        "of at most 4000 characters."
+                    ),
+                },
+            },
+            headers={
+                "Cache-Control": "no-store",
+            },
+        )
+
     return await request_validation_exception_handler(
         request,
         exc,
     )
+

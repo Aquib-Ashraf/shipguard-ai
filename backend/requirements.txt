@@ -18,3 +18,4 @@ typing_extensions==4.16.0
 uvicorn==0.56.0
 
 httpx==0.28.1
+google-genai==3.9.0
