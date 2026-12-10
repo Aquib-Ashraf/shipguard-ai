@@ -14,8 +14,13 @@ export default function RegressionPanel({
   disabled = false,
   error = null,
 }) {
+  const isExternal =
+    report?.target_url === "https://judgedesk.onrender.com/";
+
   const [url, setUrl] = useState(
-    () => getDemoUrl("fixed")
+    () => isExternal
+      ? report.target_url
+      : getDemoUrl("fixed")
   );
 
   if (
@@ -33,7 +38,10 @@ export default function RegressionPanel({
 
     if (busy || !url.trim()) return;
 
-    onRun(report.scan_id, url.trim());
+    onRun(
+      report.scan_id,
+      isExternal ? report.target_url : url.trim()
+    );
   }
 
   return (
@@ -70,12 +78,14 @@ export default function RegressionPanel({
           type="url"
           required
           maxLength={2048}
-          value={url}
+          value={isExternal ? report.target_url : url}
           disabled={busy}
+          readOnly={isExternal}
           onChange={(event) => setUrl(event.target.value)}
           className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-teal-500 disabled:opacity-50"
         />
 
+        {!isExternal && (
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -95,6 +105,7 @@ export default function RegressionPanel({
             Fixed Demo
           </button>
         </div>
+        )}
 
         {error && (
           <p

@@ -80,6 +80,19 @@ async def run_regression(
             400,
         )
 
+    from app.services.targets.registry import JUDGEDESK_URL
+
+    original_external = original["target_url"] == JUDGEDESK_URL
+    destination_external = target_url == JUDGEDESK_URL
+
+    if original_external or destination_external:
+        if original["target_url"] != target_url:
+            raise RegressionError(
+                "incompatible_regression_target",
+                "External regression requires the original authorized website.",
+                400,
+            )
+
     plan = TestPlan.model_validate_json(
         __import__("json").dumps(
             original["plan"]
