@@ -8,13 +8,13 @@ ShipGuard AI combines AI-generated functional test plans with deterministic brow
 
 | Resource | Description | Link |
 |---|---|---|
-| ShipGuard AI | Live application dashboard | [Launch Application](https://primarily-calgary-amount-cliff.trycloudflare.com/) |
-| Buggy DemoShop | E-commerce environment containing controlled defects | [Open Buggy Demo](https://primarily-calgary-amount-cliff.trycloudflare.com/demo/buggy) |
-| Fixed DemoShop | Corrected environment for regression testing | [Open Fixed Demo](https://primarily-calgary-amount-cliff.trycloudflare.com/demo/fixed) |
-| Backend API | FastAPI base URL prefix | [API Base](https://primarily-calgary-amount-cliff.trycloudflare.com/api) |
-| Backend Health Check | Backend connectivity and service status | [Health Check](https://primarily-calgary-amount-cliff.trycloudflare.com/api/health) |
-| Swagger UI | Interactive API documentation | [Swagger Documentation](https://primarily-calgary-amount-cliff.trycloudflare.com/docs) |
-| ReDoc | Alternative API reference | [ReDoc Documentation](https://primarily-calgary-amount-cliff.trycloudflare.com/redoc) |
+| ShipGuard AI | Live application dashboard | [Launch Application](https://pgp-nova-former-giants.trycloudflare.com/) |
+| Buggy DemoShop | E-commerce environment containing controlled defects | [Open Buggy Demo](https://pgp-nova-former-giants.trycloudflare.com/demo/buggy) |
+| Fixed DemoShop | Corrected environment for regression testing | [Open Fixed Demo](https://pgp-nova-former-giants.trycloudflare.com/demo/fixed) |
+| Backend API | FastAPI base URL prefix | [API Base](https://pgp-nova-former-giants.trycloudflare.com/api) |
+| Backend Health Check | Backend connectivity and service status | [Health Check](https://pgp-nova-former-giants.trycloudflare.com/api/health) |
+| Swagger UI | Interactive API documentation | [Swagger Documentation](https://pgp-nova-former-giants.trycloudflare.com/docs) |
+| ReDoc | Alternative API reference | [ReDoc Documentation](https://pgp-nova-former-giants.trycloudflare.com/redoc) |
 | GitHub Repository | Project source code and development history | [View Repository](https://github.com/Aquib-Ashraf/shipguard-ai) |
 
 > The live application is publicly accessible without authentication through a Cloudflare HTTPS tunnel. Website testing is restricted to authorized DemoShop environments, and resource-intensive operations are rate-limited. Availability depends on the host computer remaining online.
@@ -175,7 +175,7 @@ The Gemini model is configurable through environment variables and depends on pr
 
 ### Step 1: Open ShipGuard AI
 
-Visit the [live application](https://primarily-calgary-amount-cliff.trycloudflare.com/).
+Visit the [live application](https://pgp-nova-former-giants.trycloudflare.com/).
 
 ### Step 2: Select Buggy DemoShop
 
@@ -248,8 +248,8 @@ ShipGuard AI includes two controlled versions of a simulated e-commerce applicat
 
 | Environment | Purpose |
 |---|---|
-| [Buggy DemoShop](https://primarily-calgary-amount-cliff.trycloudflare.com/demo/buggy) | Contains four intentionally introduced functional defects. |
-| [Fixed DemoShop](https://primarily-calgary-amount-cliff.trycloudflare.com/demo/fixed) | Implements the expected corrected behavior. |
+| [Buggy DemoShop](https://pgp-nova-former-giants.trycloudflare.com/demo/buggy) | Contains four intentionally introduced functional defects. |
+| [Fixed DemoShop](https://pgp-nova-former-giants.trycloudflare.com/demo/fixed) | Implements the expected corrected behavior. |
 
 Both environments provide comparable interfaces and selectors to support reproducible functional and regression testing.
 
@@ -534,8 +534,8 @@ Standalone discovery and developer diagnostic endpoints are restricted in produc
 
 ### API Documentation
 
-- [Swagger UI](https://primarily-calgary-amount-cliff.trycloudflare.com/docs)
-- [ReDoc](https://primarily-calgary-amount-cliff.trycloudflare.com/redoc)
+- [Swagger UI](https://pgp-nova-former-giants.trycloudflare.com/docs)
+- [ReDoc](https://pgp-nova-former-giants.trycloudflare.com/redoc)
 
 ### Example Scan Request
 
@@ -797,7 +797,7 @@ ShipGuard AI supports three authorized testing targets:
 
 ### Live Application
 
-https://circles-confidential-exclusively-lounge.trycloudflare.com/
+https://pgp-nova-former-giants.trycloudflare.com/
 
 ### Detailed Verification
 
