@@ -231,3 +231,200 @@ meaningful Git commits.
 
 Test results will be generated from actual execution,
 not fabricated or simulated analytics.
+
+---
+
+## Browser Automation - Phase 2
+
+ShipGuard AI uses Python Playwright and headless Chromium
+to perform real browser automation using a controlled
+local HTML document.
+
+### Browser Setup
+
+From the project root:
+
+```bash
+cd backend
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+```
+
+Verify the installation:
+
+```bash
+python -m playwright --version
+python -m playwright install --list
+python -m pip check
+```
+
+For supported Linux deployment environments:
+
+```bash
+python -m playwright install --with-deps chromium
+```
+
+Browser binaries must be installed separately from Python
+dependencies and are not committed to Git.
+
+### Browser Service
+
+The reusable browser automation service supports:
+
+- Asynchronous Playwright operations.
+- Headless Chromium execution.
+- Isolated browser contexts.
+- Configurable viewport and timeouts.
+- Screenshot capture with unique filenames.
+- JavaScript runtime error collection.
+- Exception handling and resource cleanup.
+
+Browser configuration is defined in
+`backend/app/core/browser_config.py`.
+
+Available environment settings are documented in
+`backend/.env.example`.
+
+### Browser Diagnostics Workflow
+
+1. Launch headless Chromium.
+2. Create an isolated browser context.
+3. Render the controlled HTML fixture.
+4. Read the actual page title and heading.
+5. Verify the initial result message.
+6. Fill the text input.
+7. Click the interaction button.
+8. Verify the updated result message.
+9. Capture screenshot evidence.
+10. Collect JavaScript runtime errors.
+11. Close the browser and context.
+12. Return structured execution results.
+
+### API Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /api/health | Backend health |
+| GET | /api/browser-check | Execute browser diagnostics |
+| GET | /artifacts/screenshots/{filename} | Screenshot evidence |
+| GET | /docs | Interactive API documentation |
+
+Run browser diagnostics directly:
+
+```bash
+curl http://127.0.0.1:8000/api/browser-check
+```
+
+The response includes actual assertion results,
+browser information, execution duration, screenshot
+URL, JavaScript errors and execution error details.
+
+Execution statuses:
+
+- `passed`: All assertions passed without JavaScript errors.
+- `failed`: An assertion failed or a JavaScript error occurred.
+- `error`: A browser or infrastructure operation failed.
+
+The endpoint does not accept arbitrary external URLs.
+
+### Frontend Browser Diagnostics
+
+Start the frontend and backend using the existing
+development instructions.
+
+Open http://127.0.0.1:5173 and select Run Browser Check.
+
+The interface displays actual execution results,
+assertion outcomes, duration, browser information,
+JavaScript errors and screenshot evidence.
+
+Loading, failure and network error states are supported.
+
+The main Start Scan button remains disabled until
+the testing engine is implemented.
+
+### Screenshot Artifacts
+
+Screenshots are stored in:
+
+```text
+backend/artifacts/screenshots/
+```
+
+Each screenshot uses a unique filename.
+
+FastAPI exposes only the dedicated screenshot directory
+through the `/artifacts/screenshots` static route.
+
+Generated screenshots are excluded from Git.
+
+Screenshot URLs are not authenticated. Only controlled
+diagnostic evidence should be stored in this directory.
+
+### Automated Testing
+
+From the project root:
+
+```bash
+cd backend
+source .venv/bin/activate
+python -m unittest discover -s tests -v
+```
+
+The automated test suite covers:
+
+- Successful browser execution.
+- Incorrect webpage behavior detection.
+- JavaScript runtime error collection.
+- Missing HTML fixture handling.
+- Simulated browser launch failure.
+- Repeated browser execution.
+- Browser cleanup after success.
+- Browser cleanup after failure.
+- Browser context isolation.
+
+Frontend quality checks from the project root:
+
+```bash
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+### Browser Automation Architecture
+
+```text
+React BrowserDiagnostics
+          |
+          v
+    Browser API Client
+          |
+          v
+    FastAPI API Router
+          |
+          v
+    Browser Smoke Test
+          |
+          v
+  Reusable Browser Service
+          |
+          v
+  Playwright + Chromium
+          |
+          v
+ Assertions + Screenshots
+```
+
+### Current Limitations
+
+- Diagnostics use a controlled local HTML fixture.
+- Each execution launches a fresh Chromium browser.
+- Browser contexts are isolated between executions.
+- Concurrency protection is limited to one backend process.
+- Screenshot artifacts are stored locally.
+- Automatic artifact retention is not implemented.
+- Public deployment requires additional access controls.
+- Arbitrary external website testing is not enabled.
+- AI integration is not implemented.
+- DemoShop is not implemented.
+- The complete testing engine is not implemented.

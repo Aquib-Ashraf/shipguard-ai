@@ -1,5 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from app.api.browser_check import (
+    router as browser_check_router,
+)
+from app.core.browser_config import SCREENSHOT_DIR
 
 from app.api.health import router as health_router
 from app.core.config import settings
@@ -25,3 +31,23 @@ app.add_middleware(
 
 
 app.include_router(health_router, prefix="/api")
+
+app.include_router(
+    browser_check_router,
+    prefix="/api",
+)
+
+SCREENSHOT_DIR.mkdir(
+    parents=True,
+    exist_ok=True,
+)
+
+app.mount(
+    "/artifacts/screenshots",
+    StaticFiles(
+        directory=str(SCREENSHOT_DIR),
+        html=False,
+        follow_symlink=False,
+    ),
+    name="screenshots",
+)

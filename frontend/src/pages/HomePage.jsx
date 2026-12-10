@@ -1,6 +1,7 @@
 import Header from '../components/Header'
 import ScanForm from '../components/ScanForm'
 import Workflow from '../components/Workflow'
+import BrowserDiagnostics from "../components/BrowserDiagnostics";
 
 function HomePage() {
   return (
@@ -31,6 +32,12 @@ function HomePage() {
         <div className="mb-12">
           <ScanForm />
         </div>
+
+        <div className="mb-12">
+          <BrowserDiagnostics />
+        </div>
+
+        <Workflow />
 
         <Workflow />
       </main>
