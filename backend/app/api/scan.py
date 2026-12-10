@@ -1,3 +1,6 @@
+from app.core.config import settings
+from app.core.public_report import sanitize_public_report
+
 import logging
 
 from fastapi import (
@@ -145,5 +148,12 @@ async def scan(
 
     # Completed and partial scans return HTTP 200.
     # Individual assertion failures are not API errors.
+
+    if settings.environment == "production":
+        return ScanResponse.model_validate(
+            sanitize_public_report(
+                result.model_dump(mode="json")
+            )
+        )
 
     return result

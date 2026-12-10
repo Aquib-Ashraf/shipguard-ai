@@ -14,6 +14,7 @@ import TestExecutionDiagnostics from "../components/TestExecutionDiagnostics";
 
 import DashboardNav from "../components/dashboard/DashboardNav";
 import ReportDetails from "../components/dashboard/ReportDetails";
+import PlanningSource from "../components/dashboard/PlanningSource";
 import FailureAnalysis from "../components/dashboard/FailureAnalysis";
 import ScanHistory from "../components/dashboard/ScanHistory";
 import RegressionPanel from "../components/dashboard/RegressionPanel";
@@ -250,6 +251,8 @@ export default function HomePage() {
                 disabled={busy}
               />
             )}
+
+            <PlanningSource report={report} />
 
             <ScanResults
               status={reportStatus}

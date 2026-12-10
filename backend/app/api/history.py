@@ -1,3 +1,6 @@
+from app.core.config import settings
+from app.core.public_report import sanitize_public_report
+
 import logging
 import re
 
@@ -162,6 +165,12 @@ def get_scan(
             if step["action"] == "assert_value":
                 step["expected"] = "[REDACTED]"
 
+    report = record["report"]
+
+    if settings.environment == "production":
+        report = sanitize_public_report(report)
+        public_plan = sanitize_public_report(public_plan)
+
     return {
         "scan_id": record["scan_id"],
         "scan_type": record["scan_type"],
@@ -172,7 +181,7 @@ def get_scan(
         "plan_hash": record["plan_hash"],
         "plan": public_plan,
         "report": {
-            **record["report"],
+            **report,
             "persisted": True,
             "created_at": record["created_at"],
             "plan_hash": record["plan_hash"],
@@ -211,10 +220,15 @@ async def regression(
 
         try:
 
-            return await run_regression(
+            result = await run_regression(
                 original_scan_id=request.original_scan_id,
                 url=request.url,
             )
+
+            if settings.environment == "production":
+                return sanitize_public_report(result)
+
+            return result
 
         except RegressionError as exc:
 

@@ -218,18 +218,64 @@ async def run_core_scan(
 
             begin_stage("planning")
 
-            generated = await ai_planner.generate_plan(
-                target_url=target_url,
-                discovery=discovery,
-                expected_functionality=(
-                    request.requirements
-                ),
+            from app.core.config import settings
+            from app.core.public_scan_policy import (
+                get_public_requirements,
             )
+            from app.services.ai.fallback import (
+                FALLBACK_ERROR_CODES,
+                build_fallback_plan,
+            )
+            from app.services.ai.planner import PlanningResult
+            from app.services.ai.gemini_client import TokenUsage
+
+            planning_source = "ai_generated"
+            fallback_reason = None
+            planning_started = time.monotonic()
+
+            try:
+                generated = await ai_planner.generate_plan(
+                    target_url=target_url,
+                    discovery=discovery,
+                    expected_functionality=request.requirements,
+                )
+
+            except AIPlanningError as exc:
+
+                fallback_allowed = (
+                    settings.environment == "production"
+                    and exc.code in FALLBACK_ERROR_CODES
+                    and request.requirements
+                    == get_public_requirements(target_url)
+                )
+
+                if not fallback_allowed:
+                    raise
+
+                plan = build_fallback_plan(target_url)
+
+                planning_source = "deterministic_fallback"
+                fallback_reason = exc.code
+
+                logger.warning(
+                    "Using deterministic fallback: %s",
+                    exc.code,
+                )
+
+                generated = PlanningResult(
+                    plan=plan,
+                    model="deterministic-fallback",
+                    attempts=1,
+                    duration_ms=elapsed_ms(planning_started),
+                    token_usage=TokenUsage(),
+                )
 
             if capture_plan is not None:
                 capture_plan(generated.plan)
 
             planning = ScanPlanningResult(
+                source=planning_source,
+                fallback_reason=fallback_reason,
                 plan_id=generated.plan.plan_id,
                 plan_name=generated.plan.name,
                 model=generated.model,

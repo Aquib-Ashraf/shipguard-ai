@@ -3,8 +3,9 @@ import { useState } from "react";
 
 const JUDGEDESK_URL = "https://judgedesk.onrender.com/";
 
+const PUBLIC_MODE = import.meta.env.PROD;
+
 const EXTERNAL_ENABLED =
-  import.meta.env.DEV &&
   import.meta.env.VITE_ENABLE_EXTERNAL_TARGETS === "true";
 
 const JUDGEDESK_REQUIREMENTS = `Test the JudgeDesk homepage and room-entry form.
@@ -98,6 +99,7 @@ export default function ScanForm({
             autoComplete="url"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
+            readOnly={PUBLIC_MODE}
             disabled={busy}
             maxLength={2048}
             placeholder={getDemoTarget("buggy")}
@@ -137,6 +139,7 @@ export default function ScanForm({
 
           <p className="mt-3 text-xs text-slate-500">
             Only explicitly authorized website targets are supported.
+            {PUBLIC_MODE && " Select one of the available targets above."}
           </p>
         </div>
 
@@ -146,7 +149,7 @@ export default function ScanForm({
               htmlFor="website-requirements"
               className="text-sm font-medium text-slate-200"
             >
-              Expected functionality (optional)
+              {PUBLIC_MODE ? "Predefined test requirements" : "Expected functionality (optional)"}
             </label>
 
             <button
@@ -171,6 +174,7 @@ export default function ScanForm({
             data-testid="website-requirements"
             value={requirements}
             onChange={(event) => setRequirements(event.target.value)}
+            readOnly={PUBLIC_MODE}
             disabled={busy}
             maxLength={4000}
             rows={6}
@@ -180,7 +184,9 @@ export default function ScanForm({
 
           <div className="mt-2 flex justify-between gap-3 text-xs text-slate-500">
             <span>
-              Requirements guide AI test generation.
+              {PUBLIC_MODE
+                ? "Public scans use server-controlled requirements."
+                : "Requirements guide AI test generation."}
             </span>
 
             <span>{requirements.length}/4000</span>
@@ -191,6 +197,14 @@ export default function ScanForm({
             include private passwords or sensitive data.
           </p>
         </div>
+
+        {PUBLIC_MODE && (
+          <p className="rounded-lg border border-slate-700 p-3 text-xs text-slate-400">
+            This is a public demonstration environment.
+            Scan reports and regression history are shared.
+            Do not submit personal or confidential information.
+          </p>
+        )}
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <button
@@ -204,6 +218,7 @@ export default function ScanForm({
 
           <button
             type="button"
+            hidden={PUBLIC_MODE}
             data-testid="inspect-website"
             disabled={busy || !url.trim()}
             onClick={() => onInspect(url.trim())}
@@ -217,7 +232,7 @@ export default function ScanForm({
 
         <p className="text-xs text-slate-500">
           Start Scan runs the complete AI testing pipeline.
-          Inspect Website performs discovery only.
+          {!PUBLIC_MODE && "Inspect Website performs discovery only."}
         </p>
       </form>
     </section>
