@@ -95,3 +95,19 @@ app.include_router(
 
 
 app.include_router(history_router, prefix="/api")
+
+
+# Production frontend integration
+if settings.environment == "production":
+    from app.core.frontend import mount_frontend
+
+    mount_frontend(app)
+
+
+# Production deployment security
+if settings.environment == "production":
+    from app.core.deployment_security import (
+        configure_deployment_security,
+    )
+
+    configure_deployment_security(app)

@@ -1,13 +1,10 @@
+import { getDemoTarget } from "../../utils/demoTargets";
 
 import { useState } from "react";
 
 function getDemoUrl(version) {
-  const port = window.location.port;
 
-  const allowedPort =
-    port === "4173" ? "4173" : "5173";
-
-  return `http://127.0.0.1:${allowedPort}/demo/${version}`;
+return getDemoTarget(version);
 }
 
 export default function RegressionPanel({

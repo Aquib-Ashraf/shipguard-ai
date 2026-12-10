@@ -1,3 +1,4 @@
+import { getDemoTarget } from "../utils/demoTargets";
 import { useState } from "react";
 
 import useTestExecution from "../hooks/useTestExecution";
@@ -10,13 +11,13 @@ const ENVIRONMENTS = [
     id: "buggy",
     name: "Buggy DemoShop",
     description: "Storefront with controlled defects",
-    url: "http://127.0.0.1:5173/demo/buggy",
+    url: getDemoTarget("buggy"),
   },
   {
     id: "fixed",
     name: "Fixed DemoShop",
     description: "Storefront with corrected behavior",
-    url: "http://127.0.0.1:5173/demo/fixed",
+    url: getDemoTarget("fixed"),
   },
 ];
 

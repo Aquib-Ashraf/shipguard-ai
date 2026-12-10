@@ -1,3 +1,4 @@
+import { getDemoTarget } from "../utils/demoTargets";
 import { useState } from "react";
 
 const DEMO_REQUIREMENTS = `Verify the following functionality:
@@ -32,7 +33,7 @@ export default function ScanForm({
   }
 
   function selectDemo(version) {
-    setUrl(`${(`http://127.0.0.1:${window.location.port === "4173" ? "4173" : "5173"}`)}/demo/${version}`);
+    setUrl(getDemoTarget(version));
   }
 
   return (
@@ -68,7 +69,7 @@ export default function ScanForm({
             onChange={(event) => setUrl(event.target.value)}
             disabled={busy}
             maxLength={2048}
-            placeholder="http://127.0.0.1:5173/demo/buggy"
+            placeholder={getDemoTarget("buggy")}
             required
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none placeholder:text-slate-600 focus:border-teal-500 disabled:opacity-60"
           />

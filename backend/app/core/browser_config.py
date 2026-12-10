@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from pydantic import Field
@@ -5,7 +6,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
-SCREENSHOT_DIR = BACKEND_DIR / "artifacts" / "screenshots"
+SCREENSHOT_DIR = Path(
+    os.environ.get(
+        "SHIPGUARD_SCREENSHOT_DIR",
+        str(BACKEND_DIR / "artifacts" / "screenshots"),
+    )
+)
 
 
 class BrowserSettings(BaseSettings):

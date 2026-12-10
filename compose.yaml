@@ -1,0 +1,44 @@
+services:
+  shipguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: shipguard-ai:local
+
+    ports:
+      - "127.0.0.1:8080:8000"
+
+    env_file:
+      - backend/.env
+
+    environment:
+      ENVIRONMENT: production
+      DISCOVERY_ALLOWED_ORIGINS: "http://127.0.0.1:8000"
+      GEMINI_MODEL: gemini-3.6-flash
+      GEMINI_TIMEOUT_MS: "120000"
+
+    volumes:
+      - shipguard-storage:/app/backend/storage
+      - shipguard-artifacts:/app/backend/artifacts
+
+    shm_size: "1gb"
+
+    init: true
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  shipguard-storage:
+  shipguard-artifacts:
